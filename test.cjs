@@ -1,0 +1,51 @@
+const {chromium}=require('playwright-core'),assert=require('node:assert')
+;(async()=>{
+const browser=await chromium.launch({channel:'chrome',headless:true,args:['--no-sandbox']})
+try{
+let p=await browser.newPage({viewport:{width:1360,height:940}})
+p.setDefaultTimeout(3000)
+p.on('pageerror',e=>console.error(e.message))
+p.on('console',msg=>{if(msg.type()==='warning'||msg.type()==='error')console.log(msg.text().slice(0,150))})
+await p.goto(require('url').pathToFileURL(process.cwd()+'/index.html').href)
+await p.evaluate(()=>document.fonts.ready)
+await p.screenshot({path:'desktop.png'})
+await p.setViewportSize({width:390,height:844})
+await p.screenshot({path:'mobile.png'})
+let click=s=>p.locator(s).first().click()
+await click('.hero .primary')
+await click('.example .sound')
+await p.waitForFunction(()=>sound.currentTime>0)
+for(let i=0;i<5;i++)await click('.actions .primary')
+await click('.finish .primary')
+await click('.finish .primary')
+for(let i=0;i<5;i++){
+ await click('.options button')
+ await click('.panel>.primary')
+}
+await p.reload()
+await p.waitForSelector('.finish')
+await p.evaluate(()=>{const before=Date.now();window.Date=class extends Date{constructor(...a){super(...(a.length?a:[before+86400000]))}};render()})
+await p.waitForSelector('.finish button')
+await click('.finish button')
+assert(await p.evaluate(()=>session.index===0&&session.questions.every(q=>state.known[q.h])))
+await click('nav a[href="#characters"]')
+await p.fill('input','hao')
+await click('.mini button')
+await click('dialog .sound')
+await p.waitForFunction(()=>sound.currentTime>0)
+await click('dialog .close')
+await p.fill('input','')
+assert.equal(await p.locator('.mini').count(),100)
+assert(await p.evaluate(()=>document.body.scrollWidth<=innerWidth))
+await p.evaluate(async()=>{
+ for(const c of all){
+  await Promise.all(['word','example'].map(k=>new Promise((resolve,reject)=>{
+   const a=new Audio('audio/'+c.han+'-'+k+(k==='word'&&!'们么'.includes(c.han)?'.mp3':'.wav'))
+   a.onloadedmetadata=()=>a.duration>.1?resolve():reject(c.han+k)
+   a.onerror=()=>reject(c.han+k)
+  })))
+ }
+})
+console.log('passed')
+}finally{await browser.close()}
+})()
