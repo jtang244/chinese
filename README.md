@@ -1,6 +1,6 @@
 # HanziPath
 
-**[Open HanziPath in your browser](https://jtang244.github.io/chinese/)** · **[Speak Cantonese](https://jtang244.github.io/chinese/#cantonese)**
+**[Open HanziPath](https://jtang244.github.io/chinese/)** · **[Mandarin words](https://jtang244.github.io/chinese/#words)** · **[Speak Cantonese](https://jtang244.github.io/chinese/#cantonese)**
 
 No download or sign-in is needed. Bookmark the link on your phone or computer. Browser progress for the website is separate from progress in a downloaded copy.
 
@@ -13,6 +13,19 @@ The **Lesson path** has 20 units of 100 characters. Use the arrows or open the u
 Try [lesson 1](https://jtang244.github.io/chinese/#lesson-1), [lesson 21](https://jtang244.github.io/chinese/#lesson-21), or [lesson 400](https://jtang244.github.io/chinese/#lesson-400). To open any lesson directly, replace the number after `#lesson-` in the URL.
 
 ![HanziPath lesson dashboard with the first five characters, daily quiz and progress tracker](desktop.png)
+
+## Learn multi-character Mandarin words
+
+Open **[Words](https://jtang244.github.io/chinese/#words)** for 2,000 words and expressions in 400 lessons. The first 50 lessons teach 250 entries with spoken sentences, pinyin, and English translations. The remaining sets cover 1,750 additional entries drawn from the character course, with word audio, meanings and readings. Some also include examples from the dialogues.
+
+1. Start with [everyday technology](https://jtang244.github.io/chinese/#word-1), [feelings](https://jtang244.github.io/chinese/#word-15) or [four-character expressions](https://jtang244.github.io/chinese/#word-48).
+2. Listen to the whole word, then the sentence. For example, 电脑 (diàn nǎo) means computer. The individual character hints are memory aids. A compound’s meaning can differ from the sum of its parts.
+3. Tap 电 to find more words containing it. You can search by Chinese, English, or pinyin such as `diannao` or `dian4nao3`.
+4. Select **Got it** to add a word to your [daily word quiz](https://jtang244.github.io/chinese/#word-quiz). Review up to ten words by matching meanings, listening and putting characters in order. You can also practice just the five words from a finished lesson.
+
+Word progress is separate from individual character and Cantonese progress. Pinyin was prepared with pinyin-pro and selected manual corrections. The new word and sentence recordings use synthesized Mandarin speech.
+
+![A Mandarin word lesson showing 电脑, its characters and an example sentence](words.png)
 
 ## Learn Cantonese by ear
 
@@ -62,7 +75,7 @@ Search spans all 2,000 cards. The library displays 50 results per page. Select t
 
 Your progress, streak, and settings stay in this browser profile on this device. Reopen the same URL or local file. Moving the folder, switching browsers, using private browsing, or clearing browser data can make saved progress unavailable.
 
-To switch devices, open **Settings → Save backup**. On the other device choose **Settings → Import**, select the JSON file, and confirm **Merge progress**. This combines learned characters, review intervals, practiced Cantonese phrases and study days. It excludes voice recordings, preferences and unfinished quizzes.
+To switch devices, open **Settings → Save backup**. On the other device choose **Settings → Import**, select the JSON file, and confirm **Merge progress**. This combines learned characters and words, their review intervals, practiced Cantonese phrases and study days. It excludes voice recordings, preferences and unfinished quizzes.
 
 ## Dictionary and frequency data
 
@@ -80,4 +93,4 @@ Character and example selection used frequency rankings distributed with [HanziJ
 
 ## Development
 
-With Node.js and Chrome installed, run `npm ci`, then `node test.cjs` and `node speech-test.cjs`. The tests use temporary browser profiles and a simulated microphone.
+With Node.js and Chrome installed, run `npm ci`, then `node test.cjs`, `node word-test.cjs` and `node speech-test.cjs`. The tests use temporary browser profiles and a simulated microphone.

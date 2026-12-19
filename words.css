@@ -1,0 +1,65 @@
+nav{gap:clamp(14px,2vw,30px)}
+.wordHero .tiles{flex-wrap:wrap}
+.wordHero .tiles button{width:auto;padding:0 10px;font-size:28px}
+.wordHome #wordBrowse .row small[lang]{margin:5px 0 0;font-size:14px;font-weight:500;line-height:1.65}
+.wordHome .phraseFind select{width:auto;flex:0 0 auto}
+#wordBrowse .unitNav select{flex:1;text-align:center;min-width:0}
+#wordBrowse .resultWord{padding:14px 20px}
+.resultWord button:first-child{flex:1;justify-content:flex-start;text-align:left;gap:20px}
+.resultWord h3{font:400 26px 'Microsoft YaHei',sans-serif;min-width:65px}
+.resultWord small{margin:4px 0 0}
+#wordBrowse .clearWord{width:auto;padding:0 12px}
+.wordsStudy .panel{padding:22px}
+.wordsStudy h1{font-size:29px;margin:16px 0}
+.wordSteps,.pieces,.related,.assembly .playtools{display:flex;gap:8px;justify-content:center;align-items:center;flex-wrap:wrap}
+.wordSteps button,.related button{border:1px solid var(--line);border-radius:11px;min-height:39px;padding:6px 12px;font-size:16px;font-weight:500}
+.wordSteps button[aria-current=true],.pieces button:hover,.related button:hover{color:var(--green);border-color:var(--green);background:#eef9f5}
+.wordEntry{margin:18px 0}
+.wordEntry .glyph,.wordPrompt.t0{font:400 clamp(52px,6vw,76px) 'Ma Shan Zheng','Microsoft YaHei',sans-serif}
+.wordEntry h2{margin:5px 0}
+.pieces{margin:16px auto 8px;align-items:stretch;flex-wrap:nowrap}
+.pieces button{padding:10px 6px;flex:1;max-width:135px;flex-direction:column;gap:2px;color:var(--green);font-size:15px;border-radius:12px;background:#f8faf9;border:1px solid var(--line);min-width:0}
+.pieces button b{color:var(--ink);font:400 24px 'Microsoft YaHei',sans-serif}
+.pieces small{font-size:12px;overflow-wrap:anywhere}
+.wordEntry .wordTip{font-size:15px;margin:12px auto}
+.wordEntry .example{margin:15px 0}
+.wordEntry mark{color:#066a5d;background:#ccefe0;border-radius:4px}
+.related button{color:var(--green);font-size:15px;min-height:34px}
+.wordPrompt{font-size:26px;margin:16px auto}
+.wordPrompt .sound{width:74px;height:74px}
+.wordPrompt .sound svg{width:36px;height:36px}
+.assembly strong{display:block;font-size:32px;color:var(--green);margin:25px 0}
+.assembly .steps button:disabled{opacity:.25}
+.assembly .steps button{width:54px;height:54px;font-size:30px}
+.assembly .playtools button:disabled{opacity:.4}
+dialog:has(.wordEntry){width:min(570px,95%)}
+@media(max-width:1000px){
+ nav a{font-size:14px;gap:4px}
+ nav{gap:12px}
+ .tools{gap:9px}
+ .wordHero .tiles{max-width:70%}
+}
+@media(max-width:930px){
+ nav{justify-content:space-between}
+}
+@media(max-width:650px){
+ nav{height:60px;gap:0}
+ nav a{min-width:0;flex-direction:column;gap:4px;font-size:clamp(10px,3.05vw,13px)}
+ .wordHero .tiles{max-width:100%;gap:5px}
+ .wordHero .tiles button{font-size:19px;padding:0 6px}
+ .wordHome .phraseFind{padding:5px 7px}
+ .wordHome .phraseFind select{font-size:13px;padding:6px}
+ .wordSteps{gap:5px}
+ .wordSteps button{font-size:14px;padding:4px 7px;min-height:35px}
+ .pieces{gap:4px}
+ .pieces button{padding:7px 2px;font-size:14px}
+ .wordsStudy .panel{padding:13px}
+ .wordEntry .example{padding:15px}
+ .wordEntry .example h3{font-size:19px}
+ .wordHome .row{gap:9px}
+ .wordHome .row h3{font-size:16px}
+ .wordHome .row .badge{width:36px;height:40px}
+ .wordHome .row .badge svg{width:22px}
+ .related button{padding:5px 8px}
+ .assembly .playtools button{font-size:13px;padding:8px}
+}

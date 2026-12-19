@@ -117,7 +117,8 @@ function results(page=0){
 function turnPage(n){results(n);window.scrollTo(0,0)}
 function entry(c){
  return `<div class="entry"><div class="glyph" lang="zh-CN">${c.han}</div><h2>${c.py} ${listen(c.han)}</h2><p>${c.meaning}</p>
- <div class="example">${listen(c.han,'example')}<small>Example</small><h3 lang="zh-CN">${c.example}</h3><b>${c.reading}</b><p>${c.translation}</p></div></div>`
+ <div class="example">${listen(c.han,'example')}<small>Example</small><h3 lang="zh-CN">${c.example}</h3><b>${c.reading}</b><p>${c.translation}</p></div>
+ ${wordList.some(w=>w.term.includes(c.han))?`<button class="lessonLink" onclick="findWord('${c.han}')">Explore words with ${c.han} ${icon('arrow-right')}</button>`:''}</div>`
 }
 function show(html){
  modal.innerHTML=`<button class="close" aria-label="Close" onclick="modal.close()">${icon('x')}</button>`+html
@@ -138,12 +139,12 @@ function settings(){
  stop()
  clearMic()
  show(`<h2>Settings</h2><p>Playback speed</p><select aria-label="Playback speed" onchange="state.speed=Number(this.value);save()">${[.65,.8,1,1.2].map(v=>`<option ${v===state.speed?'selected':''} value="${v}">${v}×</option>`).join('')}</select> ${listen('你','example')}
- <p>Progress is saved in this browser. Take your learned characters, practiced phrases and study days to another device with a backup.</p>
+ <p>Progress is saved in this browser. Take your learned characters and words, practiced phrases and study days to another device with a backup.</p>
  <div class="playtools"><button onclick="backup()">${icon('download')}Save backup</button><button onclick="$('#restore').click()">${icon('upload')}Import</button></div>
  <input id="restore" type="file" accept=".json" hidden onchange="importProgress(this.files[0])"><small id="importNotice" role="status"></small>`)
 }
 function backup(){
- const data={format:'HanziPath-1',known:state.known,spoken:practiced(),days:state.days}
+ const data={format:'HanziPath-1',known:state.known,words:state.words||{},spoken:practiced(),days:state.days}
  const a=document.createElement('a')
  a.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}))
  a.download='HanziPath-'+new Date().toISOString().slice(0,10)+'.json'
@@ -157,17 +158,20 @@ async function importProgress(file){
  try{
   if(file.size>500000)throw Error()
   const data=JSON.parse(await file.text())
-  const items=Object.entries(data.known)
+  const items=Object.entries(data.known),savedWords=Object.entries(data.words||{})
+  if(!savedWords.every(([term,s])=>wordMap.has(term)&&validDay(s.last)&&Number.isInteger(s.box)&&s.box>=0&&s.box<=6))throw Error()
   if(data.format!=='HanziPath-1'||!data.days.every(validDay)||!data.spoken.every(id=>Number.isInteger(id)&&phrases[id])||
     !items.every(([h,s])=>byHan(h)&&validDay(s.last)&&Number.isInteger(s.box)&&s.box>=0&&s.box<=6))throw Error()
   if(!note.isConnected||!modal.open)return
-  note.textContent='Merge '+items.length+' characters and '+data.spoken.length+' phrases? Your current progress will be kept.'
+  note.textContent='Merge '+items.length+' characters, '+savedWords.length+' words and '+data.spoken.length+' phrases? Your current progress will be kept.'
   const button=document.createElement('button')
   button.className='primary';button.textContent='Merge progress'
   button.onclick=()=>{
    for(const [h,{last,box}] of items){
     if(!state.known[h]||last>state.known[h].last)state.known[h]={last,box}
    }
+   state.words??={}
+   for(const [term,{last,box}] of savedWords)if(!state.words[term]||last>state.words[term].last)state.words[term]={last,box}
    state.days=[...new Set([...state.days,...data.days])]
    state.spoken=[...new Set([...practiced(),...data.spoken])]
    save();unit=Math.floor(next().id/20);modal.close();render(false)
@@ -267,15 +271,23 @@ function render(scroll=true){
  if(page!=='recall')drill=null
  if(page!=='quiz')session=null
  const speaking=['cantonese','cantonese-quiz','recall'].includes(page)||(/^(speak|talk)-[0-9]+$/.test(page)&&!!scenes[id])
- if(speaking)cantonese(page)
+ const wid=Number(page.split('-').pop())-1
+ const studyingWords=page==='words'||page==='word-quiz'||(/^word-(test-)?[0-9]+$/.test(page)&&!!wordLessons[wid])
+ if(studyingWords){
+  if(page==='words')wordHome()
+  else if(page==='word-quiz')startWords()
+  else if(page.startsWith('word-test-'))startWords(wid)
+  else wordLesson(wid)
+ }
+ else if(speaking)cantonese(page)
  else if(page==='characters')library()
  else if(page==='quiz')quiz()
  else if(page.startsWith('lesson-')&&course[id])lesson(id)
  else dashboard()
- document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('selected',a.hash==='#'+(speaking?'cantonese':['quiz','characters'].includes(page)?page:'learn')))
+ document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('selected',a.hash==='#'+(studyingWords?'words':speaking?'cantonese':['quiz','characters'].includes(page)?page:'learn')))
  streak();icons()
  if(scroll)window.scrollTo(0,0)
 }
 window.onhashchange=()=>render()
-setInterval(()=>{if(today!==day()){today=day();if(!/^#(lesson-|talk-|speak-|recall)/.test(location.hash))render(false);else {streak();icons()}}},15000)
+setInterval(()=>{if(today!==day()){today=day();if(!/^#(lesson-|word-(test-)?[0-9]|talk-|speak-|recall)/.test(location.hash))render(false);else {streak();icons()}}},15000)
 render()
