@@ -1,8 +1,23 @@
 # HanziPath
 
+**[Open HanziPath in your browser](https://jtang244.github.io/chinese/)** · **[Speak Cantonese](https://jtang244.github.io/chinese/#cantonese)**
+
+No download or sign-in is needed. Bookmark the link on your phone or computer. Browser progress for the website is separate from progress in a downloaded copy.
+
 Learn 100 common simplified Chinese characters in 20 five-character lessons. Each character has tone-marked pinyin, an English meaning, a usage example with a translation, and Mandarin audio for both the character and the example.
 
-## Open the app
+## Learn Cantonese by ear
+
+Open **Cantonese** and choose one of eight everyday conversations. The 40 phrases start from spoken Mandarin. Reading Chinese is optional.
+
+1. Select **Play both** to hear Mandarin followed by Hong Kong Cantonese. Try repeating the phrase. Use **Slow** to hear the Cantonese again.
+2. The numbers on each syllable show the Cantonese tone. Try **Six tones** and **Test my ear** to compare them. See the [Jyutping pronunciation guide](https://jyutping.org/en/learn/) for more examples.
+3. **Record myself** lets you compare your own voice with the model. Microphone use is optional. Your recording stays in memory on your device and is discarded when you leave the card.
+4. Choose **I said it** to add a phrase to **Speak from memory**. Listen to a Mandarin cue, answer aloud, then reveal the Cantonese and rate yourself.
+
+![Cantonese course and interactive tone practice](cantonese.png)
+
+## Optional offline download
 
 1. **[Download HanziPath as a ZIP](https://github.com/jtang244/chinese/archive/refs/heads/main.zip)** or choose **Code → Download ZIP** on GitHub.
 2. Extract the entire ZIP. On Windows, right-click it and choose **Extract All**. On macOS, double-click it.
@@ -32,6 +47,8 @@ The course groups common characters by topic. Each card focuses on one reading a
 Your progress, streak, and settings stay in this browser profile on this device. Reopen the same file in the same location. Bookmark it for easy access. Moving the folder, switching browsers, using private browsing, or clearing browser data can make saved progress unavailable.
 
 ## Assets
+
+- The speech folder includes synthesized Hong Kong Cantonese and Mandarin clips for the speaking course (Microsoft HiuMaan and Xiaoxiao). The harbour illustration is an original SVG.
 
 - Mandarin syllables from @hanzikite/pinyin-mp3. Full examples and the isolated neutral syllables 们 and 么 use speech synthesized locally with sherpa-onnx and vits-zh-hf-fanchen-C. Natural sentence pronunciations can differ from isolated tones.
 - DM Sans and Ma Shan Zheng via Fontsource, Lucide icons. License files are in assets.

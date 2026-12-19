@@ -18,7 +18,7 @@ function save(activity=false){
  if(activity&&!state.days.includes(day()))state.days.push(day())
  try{localStorage.setItem(key,JSON.stringify(state))}catch{notify('Progress can’t be saved in this browser.')}
 }
-function stop(){if(sound)sound.pause();document.querySelectorAll('.playing').forEach(b=>b.classList.remove('playing'))}
+function stop(){if(sound){sound.onended=null;sound.pause()}document.querySelectorAll('.playing').forEach(b=>b.classList.remove('playing'))}
 function speak(h,kind,btn){
  stop()
  const ext=kind==='word'&&!'们么'.includes(h)?'.mp3':'.wav'
@@ -94,7 +94,8 @@ function toggle(h){
  save(known(byHan(h)));modal.close();render(false)
 }
 function settings(){
- show(`<h2>Settings</h2><p>Mandarin playback speed</p><select aria-label="Playback speed" onchange="state.speed=Number(this.value);save()">${[.65,.8,1,1.2].map(v=>`<option ${v===state.speed?'selected':''} value="${v}">${v}×</option>`).join('')}</select> ${listen('你','example')}<p>Progress is stored in this browser on this device.</p>`)
+ clearMic()
+ show(`<h2>Settings</h2><p>Playback speed</p><select aria-label="Playback speed" onchange="state.speed=Number(this.value);save()">${[.65,.8,1,1.2].map(v=>`<option ${v===state.speed?'selected':''} value="${v}">${v}×</option>`).join('')}</select> ${listen('你','example')}<p>Progress is stored in this browser on this device.</p>`)
 }
 function frame(label,title,content){
  main.innerHTML=`<div class="study"><div class="heading"><a href="#learn">${icon('arrow-left')} Learn</a><small>${label}</small></div><h1>${title}</h1><section class="panel">${content}</section></div>`
@@ -171,14 +172,18 @@ function forward(){
 }
 function render(scroll=true){
  stop()
+ clearMic()
  if(modal.open)modal.close()
  let page=location.hash.slice(1),id=Number(page.split('-')[1])-1
+ if(page!=='recall')drill=null
  if(page!=='quiz')session=null
- if(page==='characters')library()
+ const speaking=page==='cantonese'||/^speak-[1-8]$/.test(page)||page==='recall'
+ if(speaking)cantonese(page)
+ else if(page==='characters')library()
  else if(page==='quiz')quiz()
  else if(page.startsWith('lesson-')&&course[id])lesson(id)
  else dashboard()
- document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('selected',a.hash==='#'+(['quiz','characters'].includes(page)?page:'learn')))
+ document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('selected',a.hash==='#'+(speaking?'cantonese':['quiz','characters'].includes(page)?page:'learn')))
  streak();icons()
  if(scroll)window.scrollTo(0,0)
 }

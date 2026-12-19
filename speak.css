@@ -1,0 +1,89 @@
+.hk{background:#ffefdc url(harbour.svg) center right/cover no-repeat;padding-block:38px}
+.hk .eyebrow{color:#9b4937}
+.hk h1{color:#492e32;margin-bottom:10px}
+.hk p{color:#684946;font-size:17px}
+.hk .primary{background:#ae4535;margin-top:22px}
+.hk .primary:hover{background:#91392c}
+.spoken .heading{min-height:38px}
+.right{margin-left:auto;white-space:nowrap}
+.spoken aside .panel{padding:25px}
+.spoken aside p{font-size:15px;margin-top:10px}
+.spoken aside h2{font-size:23px}
+.toneGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:20px auto}
+.toneGrid button{flex-direction:column;border:1px solid var(--line);border-radius:13px;padding:9px 0;gap:3px}
+.toneGrid button:hover:enabled,.toneGrid [aria-pressed=true]{color:var(--green);border-color:#72baa7;background:#edf9f4}
+.toneGrid svg{width:65px;height:34px}
+.spoken aside .toneInfo p{margin:3px 0 17px;min-height:45px}
+.outline,.playtools button,#micControls button{border-radius:11px;border:1px solid var(--line);padding:10px 14px;font-size:15px}
+.outline{width:100%;color:var(--green)}
+.outline:hover,#micControls button:hover,.playtools button:hover,.clip.playing{color:var(--green);background:#e4f7ed}
+.spoken aside .recall{margin-top:20px;background:#f1edff;color:#302655}
+.recall .primary{background:#7153c8;margin-left:0}
+.earTitle{margin:12px auto}
+#hear{width:60px;height:60px}
+.oral{width:min(720px,100%)}
+.oral .heading{margin-bottom:12px}
+.meter,.meter span{height:6px;border-radius:9px;background:#e4ebe7}
+.meter span{display:block;background:var(--green)}
+.oral .panel{padding:21px}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.duo>div{background:#f5f6f6;border-radius:16px;padding:22px 10px}
+.duo>div+div{background:#e8f7ee;color:#076458}
+.duo.blind{grid-template-columns:1fr}
+.duo button{margin:auto;padding:7px 13px;border-radius:22px;background:white;box-shadow:0 2px 4px #122a2310;font-size:15px}
+.duo button:hover,.duo button.playing,#micControls button.playing,.playing.clip{background:var(--green);color:white}
+.duo h2{font-size:25px;line-height:1.42;margin-top:12px}
+.duo span{white-space:nowrap}
+.duo sup{font-size:15px;color:#107f6a;line-height:0;margin-left:1px}
+.script{font-size:19px;margin-top:9px}
+.playtools,#micControls{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;margin:18px auto}
+.playtools label{display:flex;gap:6px;align-items:center;font-size:14px;cursor:pointer}
+.playtools input{width:17px;height:17px;accent-color:var(--green)}
+.tip{border-top:1px solid var(--line);margin:20px auto 6px;padding:18px 10px 0}
+.guideLink{margin:auto;font-size:14px;color:var(--green);gap:6px}
+.guideLink svg{width:16px}
+#micControls{margin-bottom:9px}
+.oral .actions{margin-top:20px}
+.reveal{margin:auto}
+@media(max-width:1100px){
+ nav{gap:17px}
+ nav a{gap:5px;font-size:14px}
+ .hk{background-position:65% center}
+}
+@media(max-width:930px){
+ nav{gap:6%}
+ .hk{background-position:58% center}
+}
+@media(max-width:760px){
+ nav{justify-content:space-between;gap:2px}
+ .hk{padding:25px 20px;background-position:78% center}
+ .hk:before{background:linear-gradient(90deg,#fff0dd 2%,#fff0ddde 37%,transparent 95%)}
+ .hk p{font-size:15px}
+ .spoken aside{display:flex;flex-direction:column-reverse;gap:15px}
+ .spoken aside .recall{margin-top:0}
+ .spoken aside .toneInfo p{min-height:auto}
+}
+@media(max-width:560px){
+ nav{height:60px}
+ nav a{flex-direction:column;gap:3px;font-size:12px;min-width:21%}
+ .hk{background-position:80% center}
+ .hk h1{max-width:100%}
+ .hk p{max-width:180px}
+ .hk .eyebrow{font-size:10px}
+ .oral .panel{padding:12px}
+ .oral .heading small{font-size:12px}
+ .duo{grid-template-columns:1fr}
+ .duo>div{padding:12px 8px}
+ .duo h2{font-size:22px;margin-top:6px}
+ .playtools,#micControls{gap:7px;margin:12px auto}
+ .playtools button,#micControls button{font-size:13px;padding:9px;gap:4px}
+ .playtools label{font-size:12px;gap:0}
+ .playtools svg{width:16px}
+ .tip{font-size:15px;padding:12px 0 0;margin-top:14px}
+ .oral h1{margin:17px auto;font-size:24px}
+ .oral .actions{margin-top:12px}
+ .spoken .row{gap:8px}
+ .spoken .row h3{font-size:16px}
+ .spoken .row .end{margin-left:0}
+ .toneGrid svg{width:54px}
+}
