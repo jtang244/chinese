@@ -134,6 +134,7 @@ function toggle(h){
  save(known(byHan(h)));modal.close();render(false)
 }
 function settings(){
+ if(autoPlay)stopTalk()
  stop()
  clearMic()
  show(`<h2>Settings</h2><p>Playback speed</p><select aria-label="Playback speed" onchange="state.speed=Number(this.value);save()">${[.65,.8,1,1.2].map(v=>`<option ${v===state.speed?'selected':''} value="${v}">${v}×</option>`).join('')}</select> ${listen('你','example')}
@@ -262,9 +263,10 @@ function render(scroll=true){
  clearMic()
  if(modal.open)modal.close()
  let page=location.hash.slice(1),id=Number(page.split('-')[1])-1
+ autoPlay=false;role=''
  if(page!=='recall')drill=null
  if(page!=='quiz')session=null
- const speaking=page==='cantonese'||/^speak-[1-8]$/.test(page)||page==='recall'
+ const speaking=['cantonese','cantonese-quiz','recall'].includes(page)||(/^(speak|talk)-[0-9]+$/.test(page)&&!!scenes[id])
  if(speaking)cantonese(page)
  else if(page==='characters')library()
  else if(page==='quiz')quiz()
@@ -275,5 +277,5 @@ function render(scroll=true){
  if(scroll)window.scrollTo(0,0)
 }
 window.onhashchange=()=>render()
-setInterval(()=>{if(today!==day()){today=day();if(!location.hash.startsWith('#lesson-'))render(false);else {streak();icons()}}},15000)
+setInterval(()=>{if(today!==day()){today=day();if(!/^#(lesson-|talk-|speak-|recall)/.test(location.hash))render(false);else {streak();icons()}}},15000)
 render()

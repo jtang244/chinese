@@ -87,3 +87,51 @@
  .spoken .row .end{margin-left:0}
  .toneGrid svg{width:54px}
 }
+.startTalk,.roles,.listenChoice,.reviewLine{display:flex;align-items:center;gap:12px}
+.startTalk{margin-top:20px;flex-wrap:wrap}
+.startTalk .primary{margin:0}
+.tryTalk{background:#fff9eeea;padding:13px 16px;color:#843e33;border-radius:12px}
+.tryTalk:hover{background:white}
+.phraseFind{margin:0;padding:4px 14px;border-radius:14px}
+.phraseFind input{width:100%}
+#topicSelect select{flex:1;min-width:0;text-align:center}
+.spoken aside{display:flex;flex-direction:column;gap:18px}
+.spoken aside .recall{margin-top:0}
+.spoken aside .outline{margin-top:13px}
+.spoken>section,.spoken aside,.right{min-width:0}
+.spoken .right{flex-shrink:0}
+.roles{background:#e7f0ea;border-radius:15px;padding:5px;gap:4px;margin:0 auto 15px;max-width:425px}
+.roles button{flex:1;padding:11px 0;border-radius:11px}
+.roles [aria-pressed=true]{background:white;color:var(--green);box-shadow:var(--shadow)}
+.dialogue .playtools{position:sticky;top:6px;z-index:1;padding:9px;background:#f8faf8f5;border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow)}
+.dialogue .playtools .primary{font-size:15px;height:42px}
+.dialogue .playtools button{background:white;min-height:42px}
+.bubble{background:white;margin:14px 0;padding:18px;border:1px solid var(--line);border-radius:5px 20px 20px;width:80%;text-align:left}
+.bubble.B{margin-left:auto;background:#e9f6ef;border-radius:20px 5px 20px 20px}
+.bubble.active{border-color:var(--green);box-shadow:0 0 0 3px #08796919}
+.bubble button{text-align:left;justify-content:flex-start}
+.bubble button[hidden]{display:none}
+.bubble small{color:var(--muted);display:flex;align-items:center;gap:8px}
+.bubble small svg{width:16px}
+.bubble .lineText{flex-direction:column;align-items:flex-start;font-size:16px;gap:4px}
+.bubble .model button,.bubble>button:not(.lineText){margin-top:10px;color:var(--green);font-size:18px}
+.bubble button.playing,.bubble button:hover{color:#a74532}
+.bubble .model p{margin-top:4px}
+.dialogue>.primary{margin:26px auto}
+.oral .lessonLink{margin:-10px auto 16px}
+.listenChoice{margin:15px auto}
+.listenChoice button+button{flex:1;border-radius:12px;border:1px solid var(--line);padding:14px}
+.listenChoice button+button:hover:enabled{border-color:var(--green)}
+.reviewLine{width:100%;text-align:left;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line)}
+.reviewLine.playing,.reviewLine:hover{color:var(--green)}
+@media(max-width:760px){
+ .spoken aside{display:contents}
+ .spoken .recall{order:-1}
+ .spoken aside .panel{padding:19px}
+ .startTalk{gap:8px;font-size:14px}
+ .startTalk a{padding:0 12px;gap:6px;height:43px}
+ .startTalk svg{width:17px}
+ .dialogue .playtools .primary,.dialogue .playtools button{font-size:13px;padding:7px;gap:4px}
+ .bubble{width:91%;padding:14px}
+ .spoken .heading small{font-size:12px}
+}

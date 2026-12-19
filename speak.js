@@ -64,28 +64,20 @@ async function recordMe(btn){
  }
 }
 function cantonese(page){
+ if(page==='cantonese-quiz')return dailyCantonese()
+ if(page.startsWith('talk-')&&Number(page.slice(5))>8)return talk(Number(page.slice(5))-1)
  if(page==='recall'&&practiced().length){
   if(!drill)drill={list:shuffle(practiced()).slice(0,5),pos:0,miss:[]}
   speakCard();return
  }
  if(page.startsWith('speak-')){
   const s=scenes[Number(page.slice(6))-1]
+  topic=spokenUnit(s.id)
   drill={list:s.items.map(c=>c.id),scene:s,pos:state.positions?.[s.id]??0}
   speakCard();return
  }
  drill=null
- const n=practiced().length
- const current=scenes[state.lastScene]
- const s=(current&&sceneCount(current)<5?current:scenes.find(s=>sceneCount(s)<5))||scenes[0]
- main.innerHTML=`<section class="hero hk"><div class="eyebrow">${icon('audio-lines')}Mandarin to Cantonese</div>
- <h1>Speak Cantonese</h1><p>Listen in Mandarin. Say it in Cantonese.<br>No Chinese reading needed.</p>
- <a href="#speak-${s.id+1}" class="primary">${n===40?'Practice again':n||state.lastScene!=null?'Keep speaking':'Start speaking'}${icon('arrow-right')}</a></section>
- <div class="columns spoken"><section><div class="heading"><h2>Conversations</h2><small>${n} / 40 practiced</small></div>
- ${scenes.map(a=>`<a href="#speak-${a.id+1}" class="row ${a===s?'current':''}"><span class="badge b${a.id%5}">${icon(a.icon)}</span><div><small>Scene ${pad(a.id+1)}</small><h3>${a.name}</h3></div><small class="right">${sceneCount(a)} / 5</small><span class="end">${icon(sceneCount(a)===5?'circle-check':'chevron-right')}</span></a>`).join('')}</section>
- <aside><section id="tones" class="panel"></section>
- <section class="panel recall"><h2>Speak from memory</h2><p>${n?'Hear a Mandarin prompt. Say the Cantonese before you reveal it.':'Practice a phrase to add it to your spoken review.'}</p>
- ${n?'<a href="#recall" class="primary">Start review '+icon('arrow-right')+'</a>':''}</section></aside></div>`
- toneBoard()
+ speakingHome()
 }
 function toneBoard(){
  $('#tones').innerHTML=`<h2>Six tones</h2><p>Tap to hear the same syllable at six pitches. Follow the line with your voice.</p>
@@ -128,9 +120,10 @@ function speakCard(revealed=false){
   save()
  }
  const play=(lang,label,glyph='volume-2')=>`<button class="clip ${lang}" onclick="playPhrase(${c.id},'${lang}',this)">${icon(glyph)}${label}</button>`
- main.innerHTML=`<section class="study oral"><div class="heading"><a href="#cantonese">${icon('arrow-left')} Cantonese</a><small>${scene?scene.name:'Recall'} · ${pos+1} / ${list.length}</small></div>
+ main.innerHTML=`<section class="study oral"><div class="heading"><a href="#cantonese">${icon('arrow-left')} Cantonese</a><small>${scene?scene.name:drill.daily?'Daily quiz':'Recall'} · ${pos+1} / ${list.length}</small></div>
  <div class="meter"><span style="width:${100*(pos+1)/list.length}%"></span></div>
  <h1>${c.en}</h1>
+ ${scene&&c.speaker?'<a class="lessonLink" href="'+sceneLink(scene)+'">Speaker '+c.speaker+' · Full conversation '+icon('messages-square')+'</a>':''}
  <div class="panel"><div class="duo ${visible?'':'blind'}">
  <div>${play('mand','Mandarin')}<h2>${c.pinyin}</h2><p lang="zh-CN" class="script" ${state.script?'':'hidden'}>${c.mand}</p></div>
  ${visible?`<div>${play('yue','Cantonese')}<h2>${c.jp.replace(/([a-z]+)([1-6])/g,'<span>$1<sup>$2</sup></span>')}</h2><p lang="zh-HK" class="script" ${state.script?'':'hidden'}>${c.yue}</p></div>`:''}</div>
@@ -147,7 +140,8 @@ function speakCard(revealed=false){
 function revealPhrase(){
  const sample=recordURL
  if(recorder?.state==='recording'){
-  recorder.addEventListener('stop',revealPhrase,{once:true});recorder.stop();return
+  const token=micRequest
+  recorder.addEventListener('stop',()=>{if(token===micRequest)revealPhrase()},{once:true});recorder.stop();return
  }
  recordURL=null;speakCard(true);recordURL=sample
  if(sample)$('#micControls').insertAdjacentHTML('beforeend','<button onclick="playClip(recordURL,this,null,1)">Hear myself</button>')
@@ -160,15 +154,18 @@ function jyutGuide(){
  show(`<h2>Reading Jyutping</h2><p>Each syllable ends with a tone number. Keep 1, 3 and 6 level at high, middle and low pitch. Raise 2 higher than 5. Let 4 fall low.</p><p>Read j like the y in “yes”, and yu like Mandarin ü. Hold aa longer than a. For final p, t or k, stop the air without adding another vowel.</p><a href="#cantonese" class="primary">Explore six tones</a>`)
 }
 function ratePhrase(ok){
+ if(drill.daily)return scoreDaily(ok)
  stop();clearMic()
  const {list,pos,scene,miss}=drill
  if(scene)state.spoken=[...new Set([...practiced(),list[pos]])]
  else if(!ok)miss.push(list[pos])
  save(true);streak();icons()
  if(++drill.pos<list.length){speakCard();window.scrollTo(0,0);return}
- if(scene){state.positions[scene.id]=0;state.lastScene=(scene.id+1)%scenes.length;save()}
+ if(scene){state.positions[scene.id]=0;state.lastScene=(scene.id+1)%scenes.length;topic=spokenUnit(state.lastScene);save()}
  const again=scene?`<a class="primary" href="#recall" onclick="drill={list:shuffle(drill.list),pos:0,miss:[]}">Review this scene</a>`:miss.length?'<button class="primary" onclick="drill={list:drill.miss,pos:0,miss:[]};speakCard()">Retry missed phrases</button>':''
- frame('Cantonese',scene?'Scene complete':(list.length-miss.length)+' / '+list.length+' recalled',`<div class="finish">${icon('circle-check')}<p>${scene?'Try saying these phrases from the Mandarin prompts.':'You can repeat this exercise any time.'}</p>${again}<a href="#cantonese">Back to Cantonese</a></div>`)
+ frame('Cantonese',scene?'Scene complete':(list.length-miss.length)+' / '+list.length+' recalled',`<div class="finish">${icon('circle-check')}<p>${scene?'Try saying these phrases from the Mandarin prompts.':'You can repeat this exercise any time.'}</p>${again}
+ ${scene&&scene.id>=8?`<a href="#talk-${scene.id+1}">Role-play this conversation</a>`:''}
+ ${scene&&scenes[scene.id+1]?`<a href="${sceneLink(scenes[scene.id+1])}">Next lesson →</a>`:''}<a href="#cantonese">Back to Cantonese</a></div>`)
  $('.study .heading a').href='#cantonese';$('.study .heading a').lastChild.textContent=' Cantonese'
  window.scrollTo(0,0)
 }

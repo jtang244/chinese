@@ -16,12 +16,22 @@ Try [lesson 1](https://jtang244.github.io/chinese/#lesson-1), [lesson 21](https:
 
 ## Learn Cantonese by ear
 
-Open **Cantonese** and choose one of eight everyday conversations. The 40 phrases start from spoken Mandarin. Reading Chinese is optional.
+Open [Speak Cantonese](https://jtang244.github.io/chinese/#cantonese) for **1,000 phrases in 104 lessons**. Start with eight five-phrase lessons or jump straight into 96 ten-turn conversations. Use the topic selector or search all lessons by English, pinyin, Jyutping or Chinese. Reading characters is optional.
+
+Try [meeting a neighbor](https://jtang244.github.io/chinese/#talk-9), [ordering dim sum](https://jtang244.github.io/chinese/#talk-26), [getting around by MTR](https://jtang244.github.io/chinese/#talk-34), or [asking for help at work](https://jtang244.github.io/chinese/#talk-76).
+
+**Listen and role-play.** Select **Play conversation** to hear both speakers. Choose **Play A** or **Play B** and start the role-play. When the dialogue pauses, listen to the Mandarin cue and answer in Cantonese. Use **Reveal & compare** to hear the model answer, then continue. Tap **Study phrases** to work through each line.
 
 1. Select **Play both** to hear Mandarin followed by Hong Kong Cantonese. Try repeating the phrase. Use **Slow** to hear the Cantonese again.
 2. The numbers on each syllable show the Cantonese tone. Try **Six tones** and **Test my ear** to compare them. See the [Jyutping pronunciation guide](https://jyutping.org/en/learn/) for more examples.
 3. **Record myself** lets you compare your own voice with the model. Microphone use is optional. Your recording stays in memory on your device and is discarded when you leave the card.
 4. Choose **I said it** to add a phrase to **Speak from memory**. Listen to a Mandarin cue, answer aloud, then reveal the Cantonese and rate yourself.
+
+### Daily Cantonese quiz
+
+The [daily Cantonese quiz](https://jtang244.github.io/chinese/#cantonese-quiz) selects up to five practiced phrases, prioritizing missed lines. If you're new, it starts with five introductory phrases. In listening questions, match the Cantonese audio to the correct Mandarin phrase. Use the speaker buttons if you prefer listening to reading pinyin. Speaking questions use self-assessment after you hear the model. The app does not automatically grade pronunciation.
+
+The quiz saves your place, resets on your local calendar day, and keeps its score separate from the Mandarin character quiz. Retrying missed phrases leaves the original score intact.
 
 ![Cantonese course and interactive tone practice](cantonese.png)
 
@@ -62,7 +72,7 @@ Character and example selection used frequency rankings distributed with [HanziJ
 
 ## Assets
 
-- The speech folder includes synthesized Hong Kong Cantonese and Mandarin clips for the speaking course (Microsoft HiuMaan and Xiaoxiao). The harbour illustration is an original SVG.
+- The conversations are original practice scripts with synthesized Hong Kong Cantonese and Mandarin voices (Microsoft HiuMaan, WanLung, Xiaoxiao and Yunxi). Romanization for the new dialogues was generated with [to-jyutping](https://www.npmjs.com/package/to-jyutping) and [pinyin-pro](https://www.npmjs.com/package/pinyin-pro) with selected manual corrections. The scripts and readings have not all been reviewed by a native speaker. The harbour illustration is an original SVG.
 
 - Most Mandarin syllables come from @hanzikite/pinyin-mp3 with volume adjustments. Examples and additional syllables use speech synthesized locally with sherpa-onnx and vits-zh-hf-fanchen-C. Natural pronunciation in context can differ from isolated tones.
 - DM Sans and Ma Shan Zheng via Fontsource, Lucide icons. License files are in assets.
