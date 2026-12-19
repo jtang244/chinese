@@ -4,7 +4,15 @@
 
 No download or sign-in is needed. Bookmark the link on your phone or computer. Browser progress for the website is separate from progress in a downloaded copy.
 
-Learn 100 common simplified Chinese characters in 20 five-character lessons. Each character has tone-marked pinyin, an English meaning, a usage example with a translation, and Mandarin audio for both the character and the example.
+Learn **2,000 simplified Chinese characters** in 400 five-character lessons. Each card has tone-marked pinyin, an English meaning, an example with a translation, and Mandarin audio for both the character and the example.
+
+## Choose a Mandarin unit
+
+The **Lesson path** has 20 units of 100 characters. Use the arrows or open the unit menu to jump ahead. Unit 1 keeps the original 20 topic lessons. Units 2–20 introduce another 1,900 characters in approximate frequency order, with common words and short phrases for context.
+
+Try [lesson 1](https://jtang244.github.io/chinese/#lesson-1), [lesson 21](https://jtang244.github.io/chinese/#lesson-21), or [lesson 400](https://jtang244.github.io/chinese/#lesson-400). To open any lesson directly, replace the number after `#lesson-` in the URL.
+
+![HanziPath lesson dashboard with the first five characters, daily quiz and progress tracker](desktop.png)
 
 ## Learn Cantonese by ear
 
@@ -25,8 +33,6 @@ Open **Cantonese** and choose one of eight everyday conversations. The 40 phrase
 
 The app works offline. No installation, account, or local server is required. Keep the extracted files together so the page can find the audio, fonts, and lesson data. If you see source code on GitHub, open the extracted copy of `index.html` on your computer instead.
 
-![HanziPath lesson dashboard with the first five characters, daily quiz and progress tracker](desktop.png)
-
 ## Try your first lesson
 
 1. Under **Learn**, choose **Start lesson**. You can also select any topic in **Lesson path**.
@@ -40,20 +46,28 @@ A fresh review is available each local calendar day. New characters get priority
 
 Open **Characters** and search by Chinese character, English meaning, or pinyin. For example, try `好`, `good`, `hǎo`, `hao`, or `hao3`. Select a card to see the example or mark a character you already know as learned. Marking a character as new clears the current quiz.
 
-The course groups common characters by topic. Each card focuses on one reading and meaning.
+Search spans all 2,000 cards. The library displays 50 results per page. Select the lesson number on a card to study its group. Each card focuses on one reading and a small number of senses. In compounds, the whole word’s meaning may differ from the individual characters.
 
 ## Keep your progress
 
-Your progress, streak, and settings stay in this browser profile on this device. Reopen the same file in the same location. Bookmark it for easy access. Moving the folder, switching browsers, using private browsing, or clearing browser data can make saved progress unavailable.
+Your progress, streak, and settings stay in this browser profile on this device. Reopen the same URL or local file. Moving the folder, switching browsers, using private browsing, or clearing browser data can make saved progress unavailable.
+
+To switch devices, open **Settings → Save backup**. On the other device choose **Settings → Import**, select the JSON file, and confirm **Merge progress**. This combines learned characters, review intervals, practiced Cantonese phrases and study days. It excludes voice recordings, preferences and unfinished quizzes.
+
+## Dictionary and frequency data
+
+The added vocabulary in [vocabulary.js](vocabulary.js) is adapted from [CC-CEDICT](https://www.mdbg.net/chinese/dictionary?page=cc-cedict) by the CC-CEDICT contributors, published by MDBG. The adapted vocabulary is available under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Changes include selecting readings, shortening and editing glosses, converting pinyin tone numbers to marks, pairing entries with usage examples and organizing lessons. Entries were assembled programmatically with selected manual corrections. They have not all been reviewed by a language teacher.
+
+Character and example selection used frequency rankings distributed with [HanziJS](https://www.npmjs.com/package/hanzi), including [Jun Da’s Modern Chinese Character Frequency List](https://lingua.mtsu.edu/chinese-computing/statistics/char/list.php?Which=MO), [SUBTLEX-CH](https://doi.org/10.1371/journal.pone.0010729) and the Leiden Weibo corpus. The course favors entries with a usable example and audio, so the order is not a strict ranking.
 
 ## Assets
 
 - The speech folder includes synthesized Hong Kong Cantonese and Mandarin clips for the speaking course (Microsoft HiuMaan and Xiaoxiao). The harbour illustration is an original SVG.
 
-- Mandarin syllables from @hanzikite/pinyin-mp3. Full examples and the isolated neutral syllables 们 and 么 use speech synthesized locally with sherpa-onnx and vits-zh-hf-fanchen-C. Natural sentence pronunciations can differ from isolated tones.
+- Most Mandarin syllables come from @hanzikite/pinyin-mp3 with volume adjustments. Examples and additional syllables use speech synthesized locally with sherpa-onnx and vits-zh-hf-fanchen-C. Natural pronunciation in context can differ from isolated tones.
 - DM Sans and Ma Shan Zheng via Fontsource, Lucide icons. License files are in assets.
 - Original landscape drawn with art.js and saved as scene.webp.
 
 ## Development
 
-With Node.js and Chrome installed, run `npm ci` and then `node test.cjs`. The test uses a temporary browser profile.
+With Node.js and Chrome installed, run `npm ci`, then `node test.cjs` and `node speech-test.cjs`. The tests use temporary browser profiles and a simulated microphone.

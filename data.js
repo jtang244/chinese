@@ -145,7 +145,16 @@ Polite conversation|hand-heart
  return {han,py,meaning:meaning.join(' '),example,reading,translation,id}
  })}
 })
+for(let i=0;i<vocabulary.length;i+=5){
+ const id=course.length,start=5*id+1
+ const title='Characters '+start+'–'+(start+4)
+ const icon=['book-open','sprout','layers','compass','mountain'][id%5]
+ const items=vocabulary.slice(i,i+5).map(([han,py,meaning,example,reading,translation,code])=>
+  ({han,py,meaning,example,reading,translation,code,id}))
+ course.push({title,icon,items,id})
+}
 const all=course.flatMap(l=>l.items)
+const units=Array.from({length:course.length/20},(_,i)=>course.slice(i*20,i*20+20))
 function syllable(py){
  let n=5
  const root=py.normalize('NFD').replace(/u\u0308/g,'v').replace(/[\u0304\u0301\u030c\u0300]/g,m=>{n='̄́̌̀'.indexOf(m)+1;return ''})

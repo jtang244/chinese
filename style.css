@@ -79,7 +79,25 @@ select{border:1px solid var(--line);border-radius:10px;background:white;padding:
 .stats h2{font-size:30px;color:var(--ink);margin-bottom:2px}
 .stats small{font-size:18px}
 .ring{width:77px;height:77px;background:conic-gradient(var(--green) var(--percent),#e6f1eb 0)}
-.ring strong{width:63px;height:63px;background:white;font-size:19px;color:var(--green)}
+.ring strong{width:63px;height:63px;background:white;font-size:17px;color:var(--green)}
+.unitNav,.pagination{display:flex;align-items:center;gap:10px;margin:16px auto}
+.unitNav{background:#eff5f1;border:1px solid var(--line);border-radius:14px;padding:6px 9px}
+.unitNav small{margin-left:auto;margin-right:6px;color:#49665c}
+.pagination small{margin-right:auto}
+.unitNav select{background:transparent;border:0;padding:8px 4px;color:#195d4f;font-weight:750}
+.unitNav button,.pagination button{width:35px;height:35px;border-radius:10px;background:white;border:1px solid var(--line)}
+.unitNav button:enabled:hover,.pagination button:enabled:hover{color:white;background:var(--green)}
+.unitNav button:disabled,.pagination button:disabled{opacity:.38}
+.unitNav svg,.pagination svg,.lessonLink svg{width:17px}
+.lessonLink{font-size:14px;color:var(--green);gap:5px;margin:auto;width:fit-content}
+@media(max-width:450px){
+ .unitNav{gap:3px;padding:6px}
+ .unitNav small{font-size:12px;margin-right:3px}
+ .unitNav select{font-size:13px;padding:6px 0}
+ .pagination{gap:6px}
+ .pagination small{font-size:12px}
+ .pagination select{padding:8px}
+}
 .line{font-size:14px;margin-top:16px;color:#52655e}
 .line svg{width:18px}
 .line b{margin-left:auto;color:var(--ink)}

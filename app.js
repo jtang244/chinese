@@ -1,7 +1,8 @@
 const $=q=>document.querySelector(q),main=$('main'),modal=$('dialog')
 const icon=name=>'<i data-lucide="'+name+'"></i>',icons=()=>lucide.createIcons()
 const pad=n=>String(n).padStart(2,'0')
-const byHan=h=>all.find(c=>c.han===h)
+const dictionary=new Map(all.map(c=>[c.han,c]))
+const byHan=h=>dictionary.get(h)
 const day=()=>{let d=new Date();return Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/86400000}
 const key='hanzi-path-v1'
 let state={known:{},days:[],speed:1,active:0}
@@ -9,7 +10,13 @@ try{Object.assign(state,JSON.parse(localStorage.getItem(key)))}catch{}
 const known=c=>Object.hasOwn(state.known,c.han)
 const count=l=>l.items.filter(known).length
 const learned=()=>all.filter(known)
-const next=()=>[course[state.active],...course].find(l=>count(l)<5)||course[0]
+const next=()=>[...course.slice(state.active),...course.slice(0,state.active)].find(l=>count(l)<5)||course[0]
+let unit=Math.floor(next().id/20),libraryPage=0
+function featuredLesson(){
+ const current=next()
+ return units[unit].includes(current)?current:units[unit].find(l=>count(l)<5)||units[unit][0]
+}
+const pageSize=50
 let timer,filter='All lessons',session,sound,query='',scope='All',today=day()
 function notify(s){
  $('#toast').textContent=s;clearTimeout(timer);timer=setTimeout(()=>$('#toast').textContent='',3200)
@@ -19,10 +26,15 @@ function save(activity=false){
  try{localStorage.setItem(key,JSON.stringify(state))}catch{notify('Progress can’t be saved in this browser.')}
 }
 function stop(){if(sound){sound.onended=null;sound.pause()}document.querySelectorAll('.playing').forEach(b=>b.classList.remove('playing'))}
+function audioPath(h,kind){
+ const card=byHan(h)
+ if(card.code)return 'sounds/'+(kind==='word'?card.code:card.example)+'.mp3'
+ const ext=kind==='word'&&!'们么'.includes(h)?'.mp3':'.wav'
+ return 'audio/'+h+'-'+kind+ext
+}
 function speak(h,kind,btn){
  stop()
- const ext=kind==='word'&&!'们么'.includes(h)?'.mp3':'.wav'
- sound=new Audio('audio/'+h+'-'+kind+ext)
+ sound=new Audio(audioPath(h,kind))
  sound.playbackRate=state.speed
  btn.classList.add('playing')
  sound.onended=()=>btn.classList.remove('playing')
@@ -40,41 +52,69 @@ function hero(l){
  <h1>${l.title}</h1><div class="tiles" lang="zh-CN">${l.items.map(c=>`<button title="${c.py} · ${c.meaning}" onclick="detail('${c.han}')">${c.han}</button>`).join('')}</div>
  <button class="primary" onclick="location.hash='lesson-${l.id+1}'">${['Start lesson','Continue lesson','Review lesson'][count(l)===0?0:count(l)<5?1:2]}${icon('arrow-right')}</button></section>`
 }
+function unitNav(){
+ return `<div class="unitNav"><button aria-label="Previous unit" ${unit?'':'disabled'} onclick="pickUnit(${unit-1})">${icon('chevron-left')}</button>
+ <select aria-label="Choose a unit" onchange="pickUnit(Number(this.value))">${units.map((group,i)=>`<option value="${i}" ${unit===i?'selected':''}>Unit ${pad(i+1)} · ${i*100+1}–${i*100+100}${group.every(l=>count(l)===5)?' ✓':''}</option>`).join('')}</select>
+ <small>${units[unit].reduce((n,l)=>n+count(l),0)} / 100</small>
+ <button aria-label="Next unit" ${unit===units.length-1?'disabled':''} onclick="pickUnit(${unit+1})">${icon('chevron-right')}</button></div>`
+}
+function pickUnit(i){
+ unit=i
+ $('.hero').outerHTML=hero(featuredLesson())
+ $('#unit').innerHTML=unitNav();$('#rows').innerHTML=rows();icons()
+}
 function rows(){
- return course.filter(l=>filter==='All lessons'||(filter==='Completed'?count(l)===5:count(l)<5)).map(l=>
- `<a class="row ${next()===l&&count(l)<5?'current':''}" href="#lesson-${l.id+1}">
+ const current=featuredLesson()
+ return units[unit].filter(l=>filter==='All lessons'||(filter==='Completed'?count(l)===5:count(l)<5)).map(l=>
+ `<a class="row ${current===l&&count(l)<5?'current':''}" href="#lesson-${l.id+1}">
  <span class="badge b${l.id%5}">${icon(l.icon)}</span>
  <div><small>Lesson ${pad(l.id+1)}</small><h3>${l.title}</h3></div>
  <span lang="zh-CN" class="sample">${l.items.map(c=>c.han).join(' ')}</span>
- <span class="end">${count(l)===5?icon('circle-check'):count(l)?count(l)+'/5':icon('chevron-right')}</span></a>`).join('')||'<p>No lessons in this group yet.</p>'
+ <span class="end">${count(l)===5?icon('circle-check'):count(l)?count(l)+'/5':icon('chevron-right')}</span></a>`).join('')||'<p>No matching lessons in this unit.</p>'
 }
 function dashboard(){
  let n=learned().length,done=state.quiz?.date===day()&&state.quiz.finished
- main.innerHTML=hero(next())+`<div class="columns"><section><div class="heading"><h2>Lesson path</h2>
+ main.innerHTML=hero(featuredLesson())+`<div class="columns"><section><div class="heading"><h2>Lesson path</h2>
  <label class="select"><select aria-label="Filter lessons" onchange="filter=this.value;$('#rows').innerHTML=rows();icons()">${['All lessons','Unfinished','Completed'].map(f=>`<option ${f===filter?'selected':''}>${f}</option>`).join('')}</select>${icon('chevron-down')}</label></div>
+ <div id="unit">${unitNav()}</div>
  <div id="rows">${rows()}</div></section>
  <aside><section class="daily"><div class="cards" aria-hidden="true"><b>文</b><b>字</b><em>✦</em><em>✦</em></div>
  <h2>Daily quiz</h2><p>${done?'You’ve finished today’s review.':n?'Review what you’ve learned with a quick quiz.':'Learn your first character to unlock daily reviews.'}</p>
  <a class="primary" href="#quiz">${done?'View results':state.quiz?.date===day()?'Resume quiz':'Start quiz'} ${icon('arrow-right')}</a></section>
  <section class="panel progress"><h2>Your progress</h2>
- <div class="stats"><div class="ring" style="--percent:${n}%"><strong>${n}%</strong></div>
- <div><h2>${n} <small>/ 100</small></h2>Characters learned</div></div>
- <div class="line">${icon('book-open')} Lessons completed <b>${course.filter(l=>count(l)===5).length} / 20</b></div>
+ <div class="stats"><div class="ring" style="--percent:${100*n/all.length}%"><strong>${n===1?'<1':Math.floor(1000*n/all.length)/10}%</strong></div>
+ <div><h2>${n} <small>/ 2,000</small></h2>Characters learned</div></div>
+ <div class="line">${icon('book-open')} Lessons completed <b>${course.filter(l=>count(l)===5).length} / ${course.length}</b></div>
  <div class="line">${icon('calendar-days')} Study days <b>${state.days.length}</b></div></section></aside></div>`
 }
 function library(){
- main.innerHTML=`<div class="heading"><h1>Characters</h1><span>${learned().length} / 100 learned</span></div>
+ main.innerHTML=`<div class="heading"><h1>Characters</h1><span>${learned().length} / 2,000 learned</span></div>
  <div class="search">${icon('search')}<input type="search" placeholder="Search characters, pinyin or English" aria-label="Search characters" oninput="query=this.value;results()">
- <select aria-label="Filter characters" onchange="scope=this.value;results()"><option>All</option><option>Learned</option><option>New</option></select></div><div id="grid"></div>`
- $('input').value=query;$('select').value=scope;results()
+ <select aria-label="Filter characters" onchange="scope=this.value;results()"><option>All</option><option>Learned</option><option>New</option></select></div><div id="pages"></div><div id="grid"></div><div id="more"></div>`
+ $('input').value=query;$('select').value=scope;results(libraryPage)
 }
-function results(){
+function results(page=0){
  const plain=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')
  let q=plain(query.trim())
- $('#grid').innerHTML=all.filter(c=>(scope==='All'||known(c)===(scope==='Learned'))&&plain([c.han,c.py,c.meaning,syllable(c.py)].join(' ')).includes(q)).map(c=>
+ const matches=all.filter(c=>{
+  if(scope!=='All'&&known(c)!==(scope==='Learned'))return false
+  const numeric=syllable(c.py)
+  return plain([c.han,c.py,c.meaning,numeric,numeric.replace('v','u')].join(' ')).includes(q)||numeric.slice(0,-1)===q
+ })
+ if(q)matches.sort((a,b)=>Number(plain(b.py)===q)-Number(plain(a.py)===q))
+ const pages=Math.ceil(matches.length/pageSize)
+ libraryPage=Math.max(0,Math.min(page,pages-1))
+ const first=libraryPage*pageSize
+ const controls=matches.length?`<div class="pagination"><small>${first+1}–${Math.min(first+pageSize,matches.length)} of ${matches.length.toLocaleString('en-US')}</small><button aria-label="Previous page" onclick="turnPage(${libraryPage-1})" ${libraryPage?'':'disabled'}>${icon('chevron-left')}</button>
+ <select aria-label="Character page" onchange="turnPage(Number(this.value))">${Array.from({length:pages},(_,i)=>`<option value="${i}" ${libraryPage===i?'selected':''}>Page ${i+1}</option>`).join('')}</select>
+ <button aria-label="Next page" onclick="turnPage(${libraryPage+1})" ${libraryPage+1>=pages?'disabled':''}>${icon('chevron-right')}</button></div>`:''
+ $('#pages').innerHTML=controls
+ $('#more').innerHTML=pages>1?controls:''
+ $('#grid').innerHTML=matches.slice(first,first+pageSize).map(c=>
  `<article class="panel mini"><button onclick="detail('${c.han}')"><span class="glyph" lang="zh-CN">${c.han}</span><b>${c.py}</b>${c.meaning}</button>${listen(c.han)}${known(c)?icon('circle-check'):''}</article>`).join('')||'<p>No matching characters.</p>'
  icons()
 }
+function turnPage(n){results(n);window.scrollTo(0,0)}
 function entry(c){
  return `<div class="entry"><div class="glyph" lang="zh-CN">${c.han}</div><h2>${c.py} ${listen(c.han)}</h2><p>${c.meaning}</p>
  <div class="example">${listen(c.han,'example')}<small>Example</small><h3 lang="zh-CN">${c.example}</h3><b>${c.reading}</b><p>${c.translation}</p></div></div>`
@@ -86,7 +126,7 @@ function show(html){
 modal.onclose=stop
 function detail(h){
  const c=byHan(h)
- show(`<small>Lesson ${pad(c.id+1)}</small>${entry(c)}<button class="primary" onclick="toggle('${h}')">${known(c)?'Mark as new':'Mark as learned'}${icon(known(c)?'undo':'check')}</button>`)
+ show(`<a class="lessonLink" href="#lesson-${c.id+1}" onclick="modal.close()">Lesson ${pad(c.id+1)} ${icon('arrow-up-right')}</a>${entry(c)}<button class="primary" onclick="toggle('${h}')">${known(c)?'Mark as new':'Mark as learned'}${icon(known(c)?'undo':'check')}</button>`)
 }
 function toggle(h){
  if(known(byHan(h))){delete state.known[h];delete state.quiz;session=null}
@@ -94,8 +134,45 @@ function toggle(h){
  save(known(byHan(h)));modal.close();render(false)
 }
 function settings(){
+ stop()
  clearMic()
- show(`<h2>Settings</h2><p>Playback speed</p><select aria-label="Playback speed" onchange="state.speed=Number(this.value);save()">${[.65,.8,1,1.2].map(v=>`<option ${v===state.speed?'selected':''} value="${v}">${v}×</option>`).join('')}</select> ${listen('你','example')}<p>Progress is stored in this browser on this device.</p>`)
+ show(`<h2>Settings</h2><p>Playback speed</p><select aria-label="Playback speed" onchange="state.speed=Number(this.value);save()">${[.65,.8,1,1.2].map(v=>`<option ${v===state.speed?'selected':''} value="${v}">${v}×</option>`).join('')}</select> ${listen('你','example')}
+ <p>Progress is saved in this browser. Take your learned characters, practiced phrases and study days to another device with a backup.</p>
+ <div class="playtools"><button onclick="backup()">${icon('download')}Save backup</button><button onclick="$('#restore').click()">${icon('upload')}Import</button></div>
+ <input id="restore" type="file" accept=".json" hidden onchange="importProgress(this.files[0])"><small id="importNotice" role="status"></small>`)
+}
+function backup(){
+ const data={format:'HanziPath-1',known:state.known,spoken:practiced(),days:state.days}
+ const a=document.createElement('a')
+ a.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}))
+ a.download='HanziPath-'+new Date().toISOString().slice(0,10)+'.json'
+ a.click()
+ setTimeout(()=>URL.revokeObjectURL(a.href),10000)
+}
+async function importProgress(file){
+ if(!file)return
+ const note=$('#importNotice')
+ const validDay=d=>Number.isInteger(d)&&d>=0&&d<=day()+1
+ try{
+  if(file.size>500000)throw Error()
+  const data=JSON.parse(await file.text())
+  const items=Object.entries(data.known)
+  if(data.format!=='HanziPath-1'||!data.days.every(validDay)||!data.spoken.every(id=>Number.isInteger(id)&&phrases[id])||
+    !items.every(([h,s])=>byHan(h)&&validDay(s.last)&&Number.isInteger(s.box)&&s.box>=0&&s.box<=6))throw Error()
+  if(!note.isConnected||!modal.open)return
+  note.textContent='Merge '+items.length+' characters and '+data.spoken.length+' phrases? Your current progress will be kept.'
+  const button=document.createElement('button')
+  button.className='primary';button.textContent='Merge progress'
+  button.onclick=()=>{
+   for(const [h,{last,box}] of items){
+    if(!state.known[h]||last>state.known[h].last)state.known[h]={last,box}
+   }
+   state.days=[...new Set([...state.days,...data.days])]
+   state.spoken=[...new Set([...practiced(),...data.spoken])]
+   save();unit=Math.floor(next().id/20);modal.close();render(false)
+  }
+  note.append(button)
+ }catch{note.textContent='Select a valid HanziPath backup file.'}
 }
 function frame(label,title,content){
  main.innerHTML=`<div class="study"><div class="heading"><a href="#learn">${icon('arrow-left')} Learn</a><small>${label}</small></div><h1>${title}</h1><section class="panel">${content}</section></div>`
@@ -106,6 +183,7 @@ function lesson(id,i){
  let l=course[id]
  if(i==null)i=Math.max(0,l.items.findIndex(c=>!known(c)))
  state.active=id;save()
+ unit=Math.floor(id/20)
  let c=l.items[i]
  frame('Lesson '+pad(id+1),l.title,`<div class="steps">${l.items.map((item,j)=>`<button class="${i===j?'active':''} ${known(item)?'done':''}" onclick="lesson(${id},${j})">${item.han}</button>`).join('')}</div>
  ${entry(c)}<div class="actions"><button ${!i?'disabled':''} onclick="lesson(${id},${i-1})">${icon('chevron-left')} Back</button>
@@ -117,7 +195,8 @@ function advance(id,i){
  state.known[c.han]??={last:0,box:0};save(true)
  if(i<4)return lesson(id,i+1)
  if(count(l)<5)return lesson(id)
- frame('Lesson '+pad(id+1), 'Lesson complete!',`<div class="finish">${icon('circle-check')}<p>All five characters learned. Ready to test yourself?</p><a class="primary" href="#quiz">Daily quiz ${icon('arrow-right')}</a><button onclick="practiceLesson(${id})">Quiz me on this lesson</button><a href="#learn">Back to lessons</a></div>`)
+ unit=Math.floor(next().id/20)
+ frame('Lesson '+pad(id+1), 'Lesson complete!',`<div class="finish">${icon('circle-check')}<p>All five characters learned. Ready to test yourself?</p><a class="primary" href="#quiz">Daily quiz ${icon('arrow-right')}</a><button onclick="practiceLesson(${id})">Quiz me on this lesson</button>${id+1<course.length?`<a href="#lesson-${id+2}">Next lesson ${icon('arrow-right')}</a>`:''}<a href="#learn">Back to lessons</a></div>`)
 }
 function shuffle(list){
  let a=[...list]
@@ -133,10 +212,18 @@ function startQuiz(practice=false,lessonId){
  let pool=lessonId==null?shuffle(learned()).sort((a,b)=>priority(a)-priority(b)).slice(0,10):shuffle(course[lessonId].items)
  if(!pool.length)return quiz()
  session={date:day(),practice,lessonId,index:0,questions:pool.map((c,i)=>({
- h:c.han,type:(i+(pool.length<3?day():0))%3,options:shuffle([c,...shuffle(all.filter(x=>x.py!==c.py)).slice(0,3)]).map(x=>x.han)
+ h:c.han,type:(i+(pool.length<3?day():0))%3,options:quizOptions(c)
  }))}
  if(!practice){state.quiz=session;save()}
  quiz()
+}
+function quizOptions(c){
+ const picks=[c]
+ for(const x of shuffle(units[Math.floor(c.id/20)].flatMap(l=>l.items))){
+  if(picks.every(p=>p.py!==x.py&&p.meaning!==x.meaning))picks.push(x)
+  if(picks.length===4)break
+ }
+ return shuffle(picks).map(x=>x.han)
 }
 function quiz(){
  stop()
