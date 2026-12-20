@@ -1,0 +1,25 @@
+.missLink{margin:16px 0 0;padding:13px 16px;border-radius:14px;background:#fff5df;border:1px solid #efdcb5;color:#77471d;font-size:15px;gap:8px}
+.missLink:hover{background:#ffedc6}
+.missLink span{margin-left:auto;font-size:13px}
+.missLink svg{width:17px}
+.wordHome .missLink{margin:0}
+.pinWord,.resumeMiss{margin:16px auto 0;color:var(--green);font-size:14px}
+.missed .panel h2{margin-bottom:12px}
+.missed .panel+.heading{margin-top:30px}
+.missedRow{gap:14px;padding:15px;font-size:15px}
+.missedRow>button:first-child{flex:1;text-align:left;justify-content:flex-start;gap:14px}
+.missedRow strong{font:400 27px 'Microsoft YaHei',sans-serif;min-width:45px;max-width:100px}
+.missedRow small{display:block;margin:4px 0 0}
+.missedRow>div{color:#925520;white-space:nowrap}
+.missedRow .sound{flex:none}
+.missed .glyph{font-size:clamp(48px,9vw,76px)}
+.missed .roles{margin-bottom:20px}
+@media(max-width:760px){
+ .wordHome .missLink{order:-1}
+ .columns>aside>.missLink{order:-1;margin:0}
+ .missedRow{gap:6px;font-size:14px;padding:12px}
+ .missedRow>button:first-child{align-items:flex-start;flex-direction:column;gap:3px}
+ .missedRow strong{max-width:none}
+ .missed .roles button{font-size:13px}
+ .missed .options button{font-size:16px;padding:12px 8px}
+}

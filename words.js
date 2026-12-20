@@ -71,6 +71,7 @@ function wordHome(){
  <div id="wordBrowse"></div></section><aside>
  <section class="panel recall"><h2>Daily word quiz</h2><p>${q?.finished?'Today’s score · '+q.score+' / '+q.list.length:n?'Test meanings, listening and character order with the words you’ve learned.':'Learn a word to add it to your daily quiz.'}</p>
  <a href="${n?'#word-quiz':'#word-1'}" class="primary">${q?q.finished?'View results':'Resume quiz':n?'Start quiz':'First lesson'} ${icon('arrow-right')}</a></section>
+ ${missedLink()}
  <section class="panel"><h2>How words fit together</h2><p>The first 50 lessons include full sentences and hints for each character. Later sets focus on reading and listening.</p><p>Start with 电脑 (computer), then compare more words with 电.</p><button class="outline" onclick="findWord('电')">Explore 电 ${icon('arrow-right')}</button></section>
  </aside></div>`
  $('#wordFind').value=wordQuery;$('.wordHome select').value=wordScope;wordResults(wordPage)
@@ -119,7 +120,7 @@ function wordDetail(term){
  stop()
  const w=wordMap.get(term)
  show(`<a class="lessonLink" href="#word-${w.lesson+1}" onclick="modal.close()">Word lesson ${w.lesson+1} ${icon('arrow-up-right')}</a>${wordEntry(w)}
- <button class="primary" onclick="markWord('${term}')">${wordKnown(w)?'Mark as new':'Mark as learned'}</button>`)
+ <button class="primary" onclick="markWord('${term}')">${wordKnown(w)?'Mark as new':'Mark as learned'}</button>${pinButton(term)}`)
 }
 function markWord(term){
  state.words??={}
@@ -182,6 +183,7 @@ function wordQuestion(){
  if(finished){
   main.innerHTML=`<div class="study">${header}<h1>${score} / ${list.length} correct</h1><div class="panel finish"><p>Choose a word to revisit it.</p>${list.map(q=>`<button class="reviewLine" onclick="wordDetail('${q.term}')">${icon(q.answer===q.term?'check':'rotate-ccw')}${q.term} · ${wordMap.get(q.term).py}${icon('chevron-right')}</button>`).join('')}
   ${daily?'<a class="primary" href="#words">Back to words</a>':`<button class="primary" onclick="startWords(${id})">Practice again</button>${wordLessons[id+1]?`<a href="#word-${id+2}">Next lesson →</a>`:''}`}</div></div>`
+  $('.study').insertAdjacentHTML('beforeend',missedLink())
   icons();return
  }
  const q=list[pos],w=wordMap.get(q.term),answered=q.answer!=null
@@ -205,6 +207,7 @@ function answerWord(answer){
  if(q.answer!=null)return
  q.answer=answer??q.picks.map(i=>q.tiles[i]).join('')
  const ok=q.answer===q.term
+ noteAnswer(q.term,ok)
  if(ok)wordRound.score++
  if(wordRound.daily){
   const r=state.words[q.term]

@@ -81,6 +81,7 @@ function dashboard(){
  <aside><section class="daily"><div class="cards" aria-hidden="true"><b>文</b><b>字</b><em>✦</em><em>✦</em></div>
  <h2>Daily quiz</h2><p>${done?'You’ve finished today’s review.':n?'Review what you’ve learned with a quick quiz.':'Learn your first character to unlock daily reviews.'}</p>
  <a class="primary" href="#quiz">${done?'View results':state.quiz?.date===day()?'Resume quiz':'Start quiz'} ${icon('arrow-right')}</a></section>
+ ${missedLink()}
  <section class="panel progress"><h2>Your progress</h2>
  <div class="stats"><div class="ring" style="--percent:${100*n/all.length}%"><strong>${n===1?'<1':Math.floor(1000*n/all.length)/10}%</strong></div>
  <div><h2>${n} <small>/ 2,000</small></h2>Characters learned</div></div>
@@ -127,7 +128,7 @@ function show(html){
 modal.onclose=stop
 function detail(h){
  const c=byHan(h)
- show(`<a class="lessonLink" href="#lesson-${c.id+1}" onclick="modal.close()">Lesson ${pad(c.id+1)} ${icon('arrow-up-right')}</a>${entry(c)}<button class="primary" onclick="toggle('${h}')">${known(c)?'Mark as new':'Mark as learned'}${icon(known(c)?'undo':'check')}</button>`)
+ show(`<a class="lessonLink" href="#lesson-${c.id+1}" onclick="modal.close()">Lesson ${pad(c.id+1)} ${icon('arrow-up-right')}</a>${entry(c)}<button class="primary" onclick="toggle('${h}')">${known(c)?'Mark as new':'Mark as learned'}${icon(known(c)?'undo':'check')}</button>${pinButton(h)}`)
 }
 function toggle(h){
  if(known(byHan(h))){delete state.known[h];delete state.quiz;session=null}
@@ -144,7 +145,7 @@ function settings(){
  <input id="restore" type="file" accept=".json" hidden onchange="importProgress(this.files[0])"><small id="importNotice" role="status"></small>`)
 }
 function backup(){
- const data={format:'HanziPath-1',known:state.known,words:state.words||{},spoken:practiced(),days:state.days}
+ const data={format:'HanziPath-1',known:state.known,words:state.words||{},misses:state.misses,spoken:practiced(),days:state.days}
  const a=document.createElement('a')
  a.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}))
  a.download='HanziPath-'+new Date().toISOString().slice(0,10)+'.json'
@@ -156,14 +157,16 @@ async function importProgress(file){
  const note=$('#importNotice')
  const validDay=d=>Number.isInteger(d)&&d>=0&&d<=day()+1
  try{
-  if(file.size>500000)throw Error()
+  if(file.size>1500000)throw Error()
   const data=JSON.parse(await file.text())
   const items=Object.entries(data.known),savedWords=Object.entries(data.words||{})
+  const misses=Object.entries(data.misses||{})
+  if(!misses.every(([t,m])=>(byHan(t)||wordMap.has(t))&&Number.isSafeInteger(m.count)&&m.count>=0&&[0,1,2].includes(m.run)&&Number.isSafeInteger(m.time)&&m.time>=0&&m.time<Date.now()+86400000))throw Error()
   if(!savedWords.every(([term,s])=>wordMap.has(term)&&validDay(s.last)&&Number.isInteger(s.box)&&s.box>=0&&s.box<=6))throw Error()
   if(data.format!=='HanziPath-1'||!data.days.every(validDay)||!data.spoken.every(id=>Number.isInteger(id)&&phrases[id])||
     !items.every(([h,s])=>byHan(h)&&validDay(s.last)&&Number.isInteger(s.box)&&s.box>=0&&s.box<=6))throw Error()
   if(!note.isConnected||!modal.open)return
-  note.textContent='Merge '+items.length+' characters, '+savedWords.length+' words and '+data.spoken.length+' phrases? Your current progress will be kept.'
+  note.textContent='Merge '+items.length+' characters, '+savedWords.length+' words, '+data.spoken.length+' phrases and their review history?'
   const button=document.createElement('button')
   button.className='primary';button.textContent='Merge progress'
   button.onclick=()=>{
@@ -171,6 +174,10 @@ async function importProgress(file){
     if(!state.known[h]||last>state.known[h].last)state.known[h]={last,box}
    }
    state.words??={}
+   for(const [term,{count,run,time}] of misses){
+    const old=state.misses[term]
+    if(!old||time>old.time)state.misses[term]={count:Math.max(count,old?.count||0),run,time}
+   }
    for(const [term,{last,box}] of savedWords)if(!state.words[term]||last>state.words[term].last)state.words[term]={last,box}
    state.days=[...new Set([...state.days,...data.days])]
    state.spoken=[...new Set([...practiced(),...data.spoken])]
@@ -180,7 +187,7 @@ async function importProgress(file){
  }catch{note.textContent='Select a valid HanziPath backup file.'}
 }
 function frame(label,title,content){
- main.innerHTML=`<div class="study"><div class="heading"><a href="#learn">${icon('arrow-left')} Learn</a><small>${label}</small></div><h1>${title}</h1><section class="panel">${content}</section></div>`
+ main.innerHTML=`<div class="study"><div class="heading"><a href="#learn">${icon('arrow-left')} Learn</a><small>${label}</small></div><h1>${title}</h1><section class="panel">${content}</section>${location.hash==='#quiz'?missedLink():''}</div>`
  streak();icons()
 }
 function lesson(id,i){
@@ -252,6 +259,7 @@ function answer(h){
  const q=session.questions[session.index]
  if(q.answer)return
  q.answer=h
+ noteAnswer(q.h,h===q.h)
  if(!session.practice){
  let s=state.known[q.h]
  s.last=day();s.box=h===q.h?Math.min(6,s.box+1):0
@@ -273,7 +281,9 @@ function render(scroll=true){
  const speaking=['cantonese','cantonese-quiz','recall'].includes(page)||(/^(speak|talk)-[0-9]+$/.test(page)&&!!scenes[id])
  const wid=Number(page.split('-').pop())-1
  const studyingWords=page==='words'||page==='word-quiz'||(/^word-(test-)?[0-9]+$/.test(page)&&!!wordLessons[wid])
- if(studyingWords){
+ if(page==='missed')missHome()
+ else if(page==='missed-run')missedQuiz()
+ else if(studyingWords){
   if(page==='words')wordHome()
   else if(page==='word-quiz')startWords()
   else if(page.startsWith('word-test-'))startWords(wid)
@@ -284,10 +294,11 @@ function render(scroll=true){
  else if(page==='quiz')quiz()
  else if(page.startsWith('lesson-')&&course[id])lesson(id)
  else dashboard()
- document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('selected',a.hash==='#'+(studyingWords?'words':speaking?'cantonese':['quiz','characters'].includes(page)?page:'learn')))
+ document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('selected',a.hash==='#'+(page.startsWith('missed')?'quiz':studyingWords?'words':speaking?'cantonese':['quiz','characters'].includes(page)?page:'learn')))
  streak();icons()
  if(scroll)window.scrollTo(0,0)
 }
 window.onhashchange=()=>render()
 setInterval(()=>{if(today!==day()){today=day();if(!/^#(lesson-|word-(test-)?[0-9]|talk-|speak-|recall)/.test(location.hash))render(false);else {streak();icons()}}},15000)
+initMisses()
 render()

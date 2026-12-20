@@ -1,6 +1,6 @@
 # HanziPath
 
-**[Open HanziPath](https://jtang244.github.io/chinese/)** · **[Mandarin words](https://jtang244.github.io/chinese/#words)** · **[Speak Cantonese](https://jtang244.github.io/chinese/#cantonese)**
+**[Open HanziPath](https://jtang244.github.io/chinese/)** · **[Mandarin words](https://jtang244.github.io/chinese/#words)** · **[Commonly missed](https://jtang244.github.io/chinese/#missed)** · **[Speak Cantonese](https://jtang244.github.io/chinese/#cantonese)**
 
 No download or sign-in is needed. Bookmark the link on your phone or computer. Browser progress for the website is separate from progress in a downloaded copy.
 
@@ -65,6 +65,12 @@ The app works offline. No installation, account, or local server is required. Ke
 
 A fresh review is available each local calendar day. New characters get priority, followed by those due earliest. Correct answers increase the review interval. Extra practice leaves your daily score unchanged.
 
+## Review commonly missed characters and words
+
+Open [Commonly missed](https://jtang244.github.io/chinese/#missed) from Learn, Words or Daily quiz. Choose **All**, **Characters** or **Words**. Sessions include up to ten items, with repeat misses first. Answer correctly twice in a row to clear an item. A new mistake brings it back. Practice here leaves your daily quiz scores unchanged.
+
+Misses are tracked across Mandarin lesson quizzes, daily quizzes and extra practice. To include an item before you miss it, open a card in the character library or word search and select **Add to extra review**. If you started before this feature, the app can identify the last failed daily review of an item, but cannot reconstruct earlier miss counts.
+
 ## Find a character
 
 Open **Characters** and search by Chinese character, English meaning, or pinyin. For example, try `好`, `good`, `hǎo`, `hao`, or `hao3`. Select a card to see the example or mark a character you already know as learned. Marking a character as new clears the current quiz.
@@ -93,4 +99,4 @@ Character and example selection used frequency rankings distributed with [HanziJ
 
 ## Development
 
-With Node.js and Chrome installed, run `npm ci`, then `node test.cjs`, `node word-test.cjs` and `node speech-test.cjs`. The tests use temporary browser profiles and a simulated microphone.
+With Node.js and Chrome installed, run `npm ci`, then `node test.cjs`, `node word-test.cjs`, `node missed-test.cjs` and `node speech-test.cjs`. The tests use temporary browser profiles and a simulated microphone.
