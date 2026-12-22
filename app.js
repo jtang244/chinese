@@ -48,9 +48,10 @@ function streak(){
  $('#streak').innerHTML=icon('flame')+n+' day'+(n===1?'':'s')
 }
 function hero(l){
+ const label=count(l)===5?'Review lesson':count(l)?'Continue lesson':state.lessonDay===day()?'Next lesson':'Daily lesson'
  return `<section class="hero"><div class="eyebrow">${icon('book-open')} Lesson ${pad(l.id+1)} <span>•</span> 5 characters</div>
  <h1>${l.title}</h1><div class="tiles" lang="zh-CN">${l.items.map(c=>`<button title="${c.py} · ${c.meaning}" onclick="detail('${c.han}')">${c.han}</button>`).join('')}</div>
- <button class="primary" onclick="location.hash='lesson-${l.id+1}'">${['Start lesson','Continue lesson','Review lesson'][count(l)===0?0:count(l)<5?1:2]}${icon('arrow-right')}</button></section>`
+ <button class="primary" onclick="location.hash='lesson-${l.id+1}'">${label}${icon('arrow-right')}</button></section>`
 }
 function unitNav(){
  return `<div class="unitNav"><button aria-label="Previous unit" ${unit?'':'disabled'} onclick="pickUnit(${unit-1})">${icon('chevron-left')}</button>
@@ -79,8 +80,8 @@ function dashboard(){
  <div id="unit">${unitNav()}</div>
  <div id="rows">${rows()}</div></section>
  <aside><section class="daily"><div class="cards" aria-hidden="true"><b>文</b><b>字</b><em>✦</em><em>✦</em></div>
- <h2>Daily quiz</h2><p>${done?'You’ve finished today’s review.':n?'Review what you’ve learned with a quick quiz.':'Learn your first character to unlock daily reviews.'}</p>
- <a class="primary" href="#quiz">${done?'View results':state.quiz?.date===day()?'Resume quiz':'Start quiz'} ${icon('arrow-right')}</a></section>
+ <h2>Daily quiz</h2><p>${done?'Daily quiz complete. Keep practicing with unlimited quizzes.':n?'Review what you’ve learned with a quick quiz.':'Learn your first character to unlock daily reviews.'}</p>
+ <a class="primary" href="${done?'#practice':'#quiz'}">${done?'New quiz':state.quiz?.date===day()?'Resume quiz':'Start quiz'} ${icon('arrow-right')}</a>${done?'<a class="dailyScore" href="#quiz">Daily results</a>':''}</section>
  ${missedLink()}
  <section class="panel progress"><h2>Your progress</h2>
  <div class="stats"><div class="ring" style="--percent:${100*n/all.length}%"><strong>${n===1?'<1':Math.floor(1000*n/all.length)/10}%</strong></div>
@@ -187,7 +188,7 @@ async function importProgress(file){
  }catch{note.textContent='Select a valid HanziPath backup file.'}
 }
 function frame(label,title,content){
- main.innerHTML=`<div class="study"><div class="heading"><a href="#learn">${icon('arrow-left')} Learn</a><small>${label}</small></div><h1>${title}</h1><section class="panel">${content}</section>${location.hash==='#quiz'?missedLink():''}</div>`
+ main.innerHTML=`<div class="study"><div class="heading"><a href="#learn">${icon('arrow-left')} Learn</a><small>${label}</small></div><h1>${title}</h1><section class="panel">${content}</section>${['#quiz','#practice'].includes(location.hash)?missedLink():''}</div>`
  streak();icons()
 }
 function lesson(id,i){
@@ -207,13 +208,20 @@ function advance(id,i){
  state.known[c.han]??={last:0,box:0};save(true)
  if(i<4)return lesson(id,i+1)
  if(count(l)<5)return lesson(id)
+ state.lessonDay=day();save()
+ const upcoming=next()
  unit=Math.floor(next().id/20)
- frame('Lesson '+pad(id+1), 'Lesson complete!',`<div class="finish">${icon('circle-check')}<p>All five characters learned. Ready to test yourself?</p><a class="primary" href="#quiz">Daily quiz ${icon('arrow-right')}</a><button onclick="practiceLesson(${id})">Quiz me on this lesson</button>${id+1<course.length?`<a href="#lesson-${id+2}">Next lesson ${icon('arrow-right')}</a>`:''}<a href="#learn">Back to lessons</a></div>`)
+ frame('Lesson '+pad(id+1), 'Lesson complete!',`<div class="finish">${icon('circle-check')}<p>All five characters learned.</p><a class="primary" href="${state.quiz?.date===day()&&state.quiz.finished?'#practice':'#quiz'}">Take a quiz ${icon('arrow-right')}</a><button onclick="practiceLesson(${id})">Quiz me on this lesson</button>${count(upcoming)<5?`<a class="nextLesson" href="#lesson-${upcoming.id+1}">Next lesson ${icon('arrow-right')}</a>`:''}<a href="#learn">Back to lessons</a></div>`)
 }
 function shuffle(list){
  let a=[...list]
  for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}
  return a
+}
+function reviewSample(items,limit,priority,practice){
+ const pool=shuffle(items)
+ if(!practice)pool.sort((a,b)=>priority(a)-priority(b))
+ return pool.slice(0,limit)
 }
 function practiceLesson(id){
  location.hash='quiz'
@@ -221,10 +229,11 @@ function practiceLesson(id){
 }
 function startQuiz(practice=false,lessonId){
  const priority=c=>{const s=state.known[c.han];return s.last+2**s.box}
- let pool=lessonId==null?shuffle(learned()).sort((a,b)=>priority(a)-priority(b)).slice(0,10):shuffle(course[lessonId].items)
+ const pool=lessonId==null?reviewSample(learned(),10,priority,practice):shuffle(course[lessonId].items)
+ const offset=practice?((session?.questions[0].type??day())+1)%3:pool.length<3?day():0
  if(!pool.length)return quiz()
  session={date:day(),practice,lessonId,index:0,questions:pool.map((c,i)=>({
- h:c.han,type:(i+(pool.length<3?day():0))%3,options:quizOptions(c)
+ h:c.han,type:(i+offset)%3,options:quizOptions(c)
  }))}
  if(!practice){state.quiz=session;save()}
  quiz()
@@ -247,7 +256,7 @@ function quiz(){
  if(finished){
  const score=questions.filter(x=>x.answer===x.h).length
  return frame(practice?'Practice':'Daily quiz','Review complete',`<div class="finish"><h2>${score} / ${questions.length} correct</h2><p>Tap any character to review its example.</p>
- <div class="steps">${questions.map(x=>`<button class="${x.h===x.answer?'done':'wrong'}" onclick="detail('${x.h}')">${x.h}</button>`).join('')}</div><button class="primary" onclick="startQuiz(true,session.lessonId)">Practice again</button><a href="#learn">Back to lessons</a></div>`)
+ <div class="steps">${questions.map(x=>`<button class="${x.h===x.answer?'done':'wrong'}" onclick="detail('${x.h}')">${x.h}</button>`).join('')}</div><button class="primary" onclick="startQuiz(true,session.lessonId)">${session.lessonId==null?'New quiz':'Practice again'}</button><a href="#learn">Back to lessons</a></div>`)
  }
  const c=byHan(q.h)
  frame((practice?'Practice':'Daily quiz')+' · '+(index+1)+' / '+questions.length,['What does this mean?','Which pinyin is correct?','Which character do you hear?'][q.type],
@@ -278,23 +287,24 @@ function render(scroll=true){
  autoPlay=false;role=''
  if(page!=='recall')drill=null
  if(page!=='quiz')session=null
- const speaking=['cantonese','cantonese-quiz','recall'].includes(page)||(/^(speak|talk)-[0-9]+$/.test(page)&&!!scenes[id])
+ const speaking=['cantonese','cantonese-quiz','cantonese-practice','recall'].includes(page)||(/^(speak|talk)-[0-9]+$/.test(page)&&!!scenes[id])
  const wid=Number(page.split('-').pop())-1
- const studyingWords=page==='words'||page==='word-quiz'||(/^word-(test-)?[0-9]+$/.test(page)&&!!wordLessons[wid])
+ const studyingWords=page==='words'||page==='word-quiz'||page==='word-practice'||(/^word-(test-)?[0-9]+$/.test(page)&&!!wordLessons[wid])
  if(page==='missed')missHome()
  else if(page==='missed-run')missedQuiz()
  else if(studyingWords){
   if(page==='words')wordHome()
-  else if(page==='word-quiz')startWords()
+  else if(page==='word-quiz'||page==='word-practice')startWords(null,page==='word-practice')
   else if(page.startsWith('word-test-'))startWords(wid)
   else wordLesson(wid)
  }
  else if(speaking)cantonese(page)
  else if(page==='characters')library()
  else if(page==='quiz')quiz()
+ else if(page==='practice')startQuiz(true)
  else if(page.startsWith('lesson-')&&course[id])lesson(id)
  else dashboard()
- document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('selected',a.hash==='#'+(page.startsWith('missed')?'quiz':studyingWords?'words':speaking?'cantonese':['quiz','characters'].includes(page)?page:'learn')))
+ document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('selected',a.hash==='#'+(page.startsWith('missed')||page==='practice'?'quiz':studyingWords?'words':speaking?'cantonese':['quiz','characters'].includes(page)?page:'learn')))
  streak();icons()
  if(scroll)window.scrollTo(0,0)
 }

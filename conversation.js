@@ -114,7 +114,7 @@ function speakingHome(){
  <div id="topicSelect">${topicSelector()}</div><div id="sceneList"></div></section>
  <aside><section class="panel recall"><h2>Cantonese daily quiz</h2>
  <p>${daily?.finished?'Today’s score · '+(daily.list.length-daily.miss.length)+' / '+daily.list.length:n?'Review your phrases with listening and speaking questions.':'Try five starter phrases. Future quizzes use your practiced lines.'}</p>
- <a class="primary" href="#cantonese-quiz">${daily?daily.finished?'View results':'Resume quiz':'Start quiz'}${icon('arrow-right')}</a></section>
+ <a class="primary" href="${daily?.finished?'#cantonese-practice':'#cantonese-quiz'}">${daily?daily.finished?'New quiz':'Resume quiz':'Start quiz'}${icon('arrow-right')}</a>${daily?.finished?'<a class="dailyScore" href="#cantonese-quiz">Daily results</a>':''}</section>
  <section id="tones" class="panel"></section>
  ${n?`<section class="panel"><h2>Speak from memory</h2><p>Try five Mandarin cues without affecting your daily score.</p><a class="outline" href="#recall">Extra practice</a></section>`:''}</aside></div>`
  $('#phraseFind').value=phraseSearch
@@ -181,12 +181,12 @@ function runTalk(id){
  }
  playNext()
 }
-function dailyCantonese(){
- if(state.yueDaily?.date!==day()){
+function dailyCantonese(practice=false){
+ if(practice||state.yueDaily?.date!==day()){
   const pool=practiced().length?practiced():scenes[0].items.map(c=>c.id)
   const priority=id=>{const h=state.yueHistory?.[id];return !h?day()-1:h.last+(h.box?2**h.box:-2)}
-  const list=shuffle(pool).sort((a,b)=>priority(a)-priority(b)).slice(0,5)
-  state.yueDaily={date:day(),daily:true,list,pos:0,miss:[],choices:list.map(id=>{
+  const list=reviewSample(pool,5,priority,practice)
+  drill={date:day(),practice,daily:true,list,pos:0,miss:[],choices:list.map(id=>{
    const options=[id]
    for(const x of shuffle(scenes[lessonFor(id)].items)){
     if(!options.some(i=>phrases[i].mand===x.mand||phrases[i].en===x.en))options.push(x.id)
@@ -194,22 +194,21 @@ function dailyCantonese(){
    }
    return shuffle(options)
   })}
-  save()
- }
- drill=state.yueDaily
+  if(!practice){state.yueDaily=drill;save()}
+ }else drill=state.yueDaily
  dailyQuestion()
 }
 function dailyQuestion(){
  stop();clearMic()
  const {pos,list,miss,finished,choices,pick}=drill
  if(finished){
-  main.innerHTML=`<div class="study"><h1>Cantonese daily quiz</h1><section class="panel finish"><h2>${list.length-miss.length} / ${list.length} recalled</h2><p>A new quiz opens tomorrow. Replay a phrase below.</p>
+  main.innerHTML=`<div class="study"><h1>${drill.practice?'Cantonese practice':'Cantonese daily quiz'}</h1><section class="panel finish"><h2>${list.length-miss.length} / ${list.length} recalled</h2><p>Replay a phrase or start another quiz.</p>
   ${list.map(id=>`<button class="reviewLine" onclick="playPhrase(${id},'pair',this)">${icon(miss.includes(id)?'rotate-ccw':'check')}${phrases[id].en} ${icon('volume-2')}</button>`).join('')}
-  <button class="primary" onclick="drill={list:${JSON.stringify(miss.length?miss:list)},miss:[],pos:0};location.hash='recall'">${miss.length?'Retry missed phrases':'Practice again'}</button><a href="#cantonese">Back to Cantonese</a></section></div>`;icons();return
+  <button class="primary" onclick="dailyCantonese(true);window.scrollTo(0,0)">New quiz</button><button onclick="drill={list:${JSON.stringify(miss.length?miss:list)},miss:[],pos:0};location.hash='recall'">${miss.length?'Retry missed phrases':'Practice again'}</button><a href="#cantonese">Back to Cantonese</a></section></div>`;icons();return
  }
  if(pos%2===0){speakCard();return}
  const id=list[pos],c=phrases[id]
- main.innerHTML=`<div class="study oral"><div class="heading"><a href="#cantonese">← Cantonese</a><small>Daily quiz · ${pos+1} / ${list.length}</small></div>
+ main.innerHTML=`<div class="study oral"><div class="heading"><a href="#cantonese">← Cantonese</a><small>${drill.practice?'Practice':'Daily quiz'} · ${pos+1} / ${list.length}</small></div>
  <h1>Which Mandarin phrase matches?</h1><section class="panel">
  <button class="sound" id="hear" aria-label="Hear Cantonese" onclick="playPhrase(${id},'yue',this)">${icon('volume-2')}</button>
  ${choices[pos].map(x=>`<div class="listenChoice"><button class="sound" aria-label="Hear Mandarin" onclick="playPhrase(${x},'mand',this)">${icon('volume-2')}</button><button ${pick!=null?'disabled':''} class="${pick==null?'':x===id?'done':pick===x?'wrong':''}" onclick="drill.pick=${x};save();dailyQuestion()">${phrases[x].pinyin}</button></div>`).join('')}
@@ -220,7 +219,7 @@ function scoreDaily(ok){
  if(drill.date!==day())return dailyCantonese()
  const id=drill.list[drill.pos]
  state.yueHistory??={}
- state.yueHistory[id]={last:day(),box:ok?Math.min(5,(state.yueHistory[id]?.box||0)+1):0}
+ if(!drill.practice)state.yueHistory[id]={last:day(),box:ok?Math.min(5,(state.yueHistory[id]?.box||0)+1):0}
  state.spoken=[...new Set([...practiced(),id])]
  if(!ok)drill.miss.push(id)
  delete drill.pick
