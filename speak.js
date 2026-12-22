@@ -64,7 +64,7 @@ async function recordMe(btn){
  }
 }
 function cantonese(page){
- if(page==='cantonese-quiz')return dailyCantonese()
+ if(page==='cantonese-quiz'||page==='cantonese-practice')return dailyCantonese(page==='cantonese-practice')
  if(page.startsWith('talk-')&&Number(page.slice(5))>8)return talk(Number(page.slice(5))-1)
  if(page==='recall'&&practiced().length){
   if(!drill)drill={list:shuffle(practiced()).slice(0,5),pos:0,miss:[]}
@@ -120,7 +120,7 @@ function speakCard(revealed=false){
   save()
  }
  const play=(lang,label,glyph='volume-2')=>`<button class="clip ${lang}" onclick="playPhrase(${c.id},'${lang}',this)">${icon(glyph)}${label}</button>`
- main.innerHTML=`<section class="study oral"><div class="heading"><a href="#cantonese">${icon('arrow-left')} Cantonese</a><small>${scene?scene.name:drill.daily?'Daily quiz':'Recall'} · ${pos+1} / ${list.length}</small></div>
+ main.innerHTML=`<section class="study oral"><div class="heading"><a href="#cantonese">${icon('arrow-left')} Cantonese</a><small>${scene?scene.name:drill.practice?'Practice':drill.daily?'Daily quiz':'Recall'} · ${pos+1} / ${list.length}</small></div>
  <div class="meter"><span style="width:${100*(pos+1)/list.length}%"></span></div>
  <h1>${c.en}</h1>
  ${scene&&c.speaker?'<a class="lessonLink" href="'+sceneLink(scene)+'">Speaker '+c.speaker+' · Full conversation '+icon('messages-square')+'</a>':''}

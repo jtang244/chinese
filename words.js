@@ -70,7 +70,7 @@ function wordHome(){
  <select aria-label="Word status" onchange="wordScope=this.value;wordResults()"><option>All</option><option>Learned</option><option>New</option></select></div>
  <div id="wordBrowse"></div></section><aside>
  <section class="panel recall"><h2>Daily word quiz</h2><p>${q?.finished?'Today’s score · '+q.score+' / '+q.list.length:n?'Test meanings, listening and character order with the words you’ve learned.':'Learn a word to add it to your daily quiz.'}</p>
- <a href="${n?'#word-quiz':'#word-1'}" class="primary">${q?q.finished?'View results':'Resume quiz':n?'Start quiz':'First lesson'} ${icon('arrow-right')}</a></section>
+ <a href="${q?.finished?'#word-practice':n?'#word-quiz':'#word-1'}" class="primary">${q?q.finished?'New quiz':'Resume quiz':n?'Start quiz':'First lesson'} ${icon('arrow-right')}</a>${q?.finished?'<a class="dailyScore" href="#word-quiz">Daily results</a>':''}</section>
  ${missedLink()}
  <section class="panel"><h2>How words fit together</h2><p>The first 50 lessons include full sentences and hints for each character. Later sets focus on reading and listening.</p><p>Start with 电脑 (computer), then compare more words with 电.</p><button class="outline" onclick="findWord('电')">Explore 电 ${icon('arrow-right')}</button></section>
  </aside></div>`
@@ -149,18 +149,19 @@ function advanceWord(id,pos){
  main.innerHTML=`<div class="study"><h1>Five words learned</h1><section class="panel finish"><p>${l.items.map(w=>w.term).join(' · ')}</p><a class="primary" href="#word-test-${id+1}">Quiz these words</a>${id<wordLessons.length-1?`<a href="#word-${id+2}">Next lesson →</a>`:''}<a href="#words">Back to words</a></section></div>`
  icons();window.scrollTo(0,0)
 }
-function startWords(id){
- const daily=id==null
+function startWords(id,practice=false){
+ const daily=id==null&&!practice
  if(daily&&state.wordReview?.date===day()){
   wordRound=state.wordReview
   return wordQuestion()
  }
  const due=w=>{const r=state.words[w.term];return r.last?r.last+(r.box?2**r.box:-2):day()-1}
- const chosen=daily?shuffle(wordList.filter(wordKnown)).sort((a,b)=>due(a)-due(b)).slice(0,10):shuffle(wordLessons[id].items)
+ const chosen=id==null?reviewSample(wordList.filter(wordKnown),10,due,practice):shuffle(wordLessons[id].items)
  if(!chosen.length){
   main.innerHTML='<div class="study"><h1>Daily word quiz</h1><section class="panel finish"><p>Learn a word first to start reviewing.</p><a href="#word-1" class="primary">Start learning</a></section></div>'
   return
  }
+ const offset=practice?((wordRound?.list[0]?.type??day())+1)%3:daily?day():0
  const list=chosen.map((w,i)=>{
   const options=[w]
   for(const v of shuffle(wordLessons[w.lesson].items)){
@@ -169,7 +170,7 @@ function startWords(id){
   }
   const tiles=shuffle([...w.term])
   if(tiles.join('')===w.term)tiles.push(tiles.shift())
-  return {term:w.term,type:(i+(daily?day():0))%3,options:shuffle(options.map(x=>x.term)),tiles,picks:[]}
+  return {term:w.term,type:(i+offset)%3,options:shuffle(options.map(x=>x.term)),tiles,picks:[]}
  })
  wordRound={daily,id,date:day(),list,pos:0,score:0}
  if(daily){state.wordReview=wordRound;save()}
@@ -179,10 +180,10 @@ function wordQuestion(){
  stop()
  const {daily,id,list,pos,score,finished}=wordRound
  if(daily&&wordRound.date!==day())return startWords()
- const header=`<div class="heading"><a href="#words">← Words</a><small>${daily?'Daily word quiz':'Lesson '+(id+1)} · ${Math.min(pos+1,list.length)} / ${list.length}</small></div>`
+ const header=`<div class="heading"><a href="#words">← Words</a><small>${daily?'Daily word quiz':id==null?'Practice':'Lesson '+(id+1)} · ${Math.min(pos+1,list.length)} / ${list.length}</small></div>`
  if(finished){
   main.innerHTML=`<div class="study">${header}<h1>${score} / ${list.length} correct</h1><div class="panel finish"><p>Choose a word to revisit it.</p>${list.map(q=>`<button class="reviewLine" onclick="wordDetail('${q.term}')">${icon(q.answer===q.term?'check':'rotate-ccw')}${q.term} · ${wordMap.get(q.term).py}${icon('chevron-right')}</button>`).join('')}
-  ${daily?'<a class="primary" href="#words">Back to words</a>':`<button class="primary" onclick="startWords(${id})">Practice again</button>${wordLessons[id+1]?`<a href="#word-${id+2}">Next lesson →</a>`:''}`}</div></div>`
+  ${id==null?'<button class="primary" onclick="startWords(null,true);window.scrollTo(0,0)">New quiz</button><a href="#words">Back to words</a>' :`<button class="primary" onclick="startWords(${id})">Practice again</button>${wordLessons[id+1]?`<a href="#word-${id+2}">Next lesson →</a>`:''}`}</div></div>`
   $('.study').insertAdjacentHTML('beforeend',missedLink())
   icons();return
  }

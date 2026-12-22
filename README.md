@@ -58,10 +58,12 @@ The app works offline. No installation, account, or local server is required. Ke
 
 ## Try your first lesson
 
-1. Under **Learn**, choose **Start lesson**. You can also select any topic in **Lesson path**.
+1. Under **Learn**, choose **Daily lesson** (or **Continue lesson**). After completing a lesson, **Next lesson** opens the next unfinished one, including across units. You can also select any topic in **Lesson path**.
 2. Select the speaker beside the pinyin to hear the character. The speaker in **Example** plays the full phrase or sentence. Use the gear in the top right to slow down playback.
 3. Select **Got it** to mark the character as learned. Finish all five cards to complete the lesson, then choose **Quiz me on this lesson** for extra practice.
 4. Open **Daily quiz** to review up to ten learned characters. Questions cover meanings, pinyin, and listening. You can leave midway and resume the same day.
+
+Choose **New quiz** after any daily character, word or Cantonese quiz for unlimited shuffled rounds. **Daily results** returns to the saved score. Extra rounds restart if you leave the page.
 
 A fresh review is available each local calendar day. New characters get priority, followed by those due earliest. Correct answers increase the review interval. Extra practice leaves your daily score unchanged.
 
