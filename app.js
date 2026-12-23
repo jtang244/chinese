@@ -85,6 +85,7 @@ function dashboard(){
  <aside><section class="daily"><div class="cards" aria-hidden="true"><b>文</b><b>字</b><em>✦</em><em>✦</em></div>
  <h2>Daily quiz</h2><p>${done?'Daily quiz complete. Keep practicing with unlimited quizzes.':n?'Review what you’ve learned with a quick quiz.':'Learn your first character to unlock daily reviews.'}</p>
  <a class="primary" href="${done?'#practice':'#quiz'}">${done?'New quiz':state.quiz?.date===day()?'Resume quiz':'Start quiz'} ${icon('arrow-right')}</a>${done?'<a class="dailyScore" href="#quiz">Daily results</a>':''}</section>
+ ${customLink()}
  ${radicalLink()}
  ${missedLink()}
  <section class="panel progress"><h2>Your progress</h2>
@@ -193,7 +194,7 @@ async function importProgress(file){
  }catch{note.textContent='Select a valid HanziPath backup file.'}
 }
 function frame(label,title,content){
- main.innerHTML=`<div class="study"><div class="heading"><a href="#learn">${icon('arrow-left')} Learn</a><small>${label}</small></div><h1>${title}</h1><section class="panel">${content}</section>${['#quiz','#practice'].includes(location.hash)?missedLink():''}</div>`
+ main.innerHTML=`<div class="study"><div class="heading"><a href="#learn">${icon('arrow-left')} Learn</a><small>${label}</small></div><h1>${title}</h1><section class="panel">${content}</section>${['#quiz','#practice'].includes(location.hash)?customLink()+missedLink():''}</div>`
  streak();icons()
 }
 function lesson(id,i){
@@ -295,7 +296,9 @@ function render(scroll=true){
  const speaking=['cantonese','cantonese-quiz','cantonese-practice','recall'].includes(page)||(/^(speak|talk)-[0-9]+$/.test(page)&&!!scenes[id])
  const wid=Number(page.split('-').pop())-1
  const studyingWords=page==='words'||page==='word-quiz'||page==='word-practice'||(/^word-(test-)?[0-9]+$/.test(page)&&!!wordLessons[wid])
- if(page==='missed')missHome()
+ if(page==='custom-run'&&customRound)showCustom()
+ else if(page==='custom'||page.startsWith('custom-'))customBuilder(page.slice(7))
+ else if(page==='missed')missHome()
  else if(page==='missed-run')missedQuiz()
  else if(studyingWords){
   if(page==='words')wordHome()
@@ -310,11 +313,11 @@ function render(scroll=true){
  else if(page==='practice')startQuiz(true)
  else if(page.startsWith('lesson-')&&course[id])lesson(id)
  else dashboard()
- document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('selected',a.hash==='#'+(page.startsWith('missed')||page==='practice'?'quiz':studyingWords?'words':speaking?'cantonese':page==='radicals'?'characters':['quiz','characters'].includes(page)?page:'learn')))
+ document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('selected',a.hash==='#'+(page.startsWith('missed')||page.startsWith('custom')||page==='practice'?'quiz':studyingWords?'words':speaking?'cantonese':page==='radicals'?'characters':['quiz','characters'].includes(page)?page:'learn')))
  streak();icons()
  if(scroll)window.scrollTo(0,0)
 }
 window.onhashchange=()=>render()
-setInterval(()=>{if(today!==day()){today=day();if(!/^#(lesson-|word-(test-)?[0-9]|talk-|speak-|recall)/.test(location.hash))render(false);else {streak();icons()}}},15000)
+setInterval(()=>{if(today!==day()){today=day();if(!/^#(custom|lesson-|word-(test-)?[0-9]|talk-|speak-|recall)/.test(location.hash))render(false);else {streak();icons()}}},15000)
 initMisses()
 render()

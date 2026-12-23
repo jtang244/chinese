@@ -236,3 +236,30 @@ nav a{font-size:13px}
  .radRow{gap:6px}
  .columns .radLink{order:-1;margin-top:0}
 }
+
+/* Custom quiz */
+.customLink{padding:14px 16px;border-radius:14px;background:#f1edff;color:#583baa;border:1px solid #ddd5f7;font-size:15px}
+.customLink svg:last-child{margin-left:auto}
+.customLink:hover{background:#e6ddff}
+.daily+.customLink,.study>.customLink,.radGuide .customLink{margin-top:16px}
+.radGuide .customLink{max-width:340px}
+.custom form{text-align:left;display:grid;gap:20px}
+.custom label,.custom legend{display:block;font-weight:700}
+.custom select,#quantity{display:block;width:100%;padding:12px;margin-top:7px;border:1px solid #b8cdc5;border-radius:10px;font-weight:500;background:white}
+.custom fieldset{min-width:0;display:flex;flex-wrap:wrap;gap:8px;border:0;padding:0;margin:0 0 20px}
+.custom legend{padding:0;margin-bottom:8px}
+.custom fieldset label{display:flex;align-items:center;gap:7px;cursor:pointer;padding:10px 12px;border:1px solid var(--line);border-radius:10px;font-weight:600}
+.custom fieldset label:has(:checked){background:#e4f6ef;border-color:var(--green);color:#07594d}
+.custom input[type=checkbox]{accent-color:var(--green);margin:0;width:17px;height:17px;flex:none}
+.custom form .primary{width:100%;margin:0}
+.custom form .primary:disabled{opacity:.5}
+.custom #customHint{font-size:15px;color:#51675f}
+.custom .question{font-size:clamp(28px,5vw,44px)}
+.custom .options button{padding:14px 10px;overflow-wrap:anywhere}
+.custom .panel{line-height:1.5;overflow-wrap:anywhere}
+.custom .finish p{border-top:1px solid var(--line);padding-top:12px}
+@media(max-width:800px){
+ .columns .customLink,.spoken .customLink{order:-1;margin-top:0}
+ .custom fieldset label{flex:1 0 100%}
+ .custom .options{grid-template-columns:1fr;gap:8px}
+}

@@ -51,7 +51,7 @@ function radicalNote(c){
 }
 function radicalGuide(){
  main.innerHTML=`<section class="radGuide"><a class="lessonLink" href="#characters">${icon('arrow-left')} Characters</a>
- <h1>Common radicals</h1>
+ <h1>Common radicals</h1>${customLink('radicals')}
  <p>A radical (部首) is the part used to look up a character in a dictionary. It often hints at meaning. In many characters, another part hints at pronunciation. Sounds have changed over time, so always check the pinyin and tone.</p>
  <div class="radDemo"><div><b>氵</b>water</div> + <div><b>青</b>qīng</div> → <div><b>清</b>qīng · clear</div>${listen('清')}</div>
  <p>Compare <button onclick="filterFamily('青')">青 qīng</button>, <button onclick="filterFamily('包')">包 bāo</button> or <button onclick="filterFamily('良')">良 liáng</button> across different radicals. Tap an example for its lesson card.</p>
