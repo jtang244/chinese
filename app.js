@@ -73,6 +73,9 @@ function rows(){
  <span lang="zh-CN" class="sample">${l.items.map(c=>c.han).join(' ')}</span>
  <span class="end">${count(l)===5?icon('circle-check'):count(l)?count(l)+'/5':icon('chevron-right')}</span></a>`).join('')||'<p>No matching lessons in this unit.</p>'
 }
+function radicalLink(){
+ return `<a class="radLink" href="#radicals">${icon('blocks')} Common radicals ${icon('chevron-right')}</a>`
+}
 function dashboard(){
  let n=learned().length,done=state.quiz?.date===day()&&state.quiz.finished
  main.innerHTML=hero(featuredLesson())+`<div class="columns"><section><div class="heading"><h2>Lesson path</h2>
@@ -82,6 +85,7 @@ function dashboard(){
  <aside><section class="daily"><div class="cards" aria-hidden="true"><b>文</b><b>字</b><em>✦</em><em>✦</em></div>
  <h2>Daily quiz</h2><p>${done?'Daily quiz complete. Keep practicing with unlimited quizzes.':n?'Review what you’ve learned with a quick quiz.':'Learn your first character to unlock daily reviews.'}</p>
  <a class="primary" href="${done?'#practice':'#quiz'}">${done?'New quiz':state.quiz?.date===day()?'Resume quiz':'Start quiz'} ${icon('arrow-right')}</a>${done?'<a class="dailyScore" href="#quiz">Daily results</a>':''}</section>
+ ${radicalLink()}
  ${missedLink()}
  <section class="panel progress"><h2>Your progress</h2>
  <div class="stats"><div class="ring" style="--percent:${100*n/all.length}%"><strong>${n===1?'<1':Math.floor(1000*n/all.length)/10}%</strong></div>
@@ -90,7 +94,7 @@ function dashboard(){
  <div class="line">${icon('calendar-days')} Study days <b>${state.days.length}</b></div></section></aside></div>`
 }
 function library(){
- main.innerHTML=`<div class="heading"><h1>Characters</h1><span>${learned().length} / 2,000 learned</span></div>
+ main.innerHTML=`<div class="heading"><h1>Characters</h1><span>${learned().length} / 2,000 learned</span></div>${radicalLink()}
  <div class="search">${icon('search')}<input type="search" placeholder="Search characters, pinyin or English" aria-label="Search characters" oninput="query=this.value;results()">
  <select aria-label="Filter characters" onchange="scope=this.value;results()"><option>All</option><option>Learned</option><option>New</option></select></div><div id="pages"></div><div id="grid"></div><div id="more"></div>`
  $('input').value=query;$('select').value=scope;results(libraryPage)
@@ -119,6 +123,7 @@ function results(page=0){
 function turnPage(n){results(n);window.scrollTo(0,0)}
 function entry(c){
  return `<div class="entry"><div class="glyph" lang="zh-CN">${c.han}</div><h2>${c.py} ${listen(c.han)}</h2><p>${c.meaning}</p>
+ ${radicalNote(c)}
  <div class="example">${listen(c.han,'example')}<small>Example</small><h3 lang="zh-CN">${c.example}</h3><b>${c.reading}</b><p>${c.translation}</p></div>
  ${wordList.some(w=>w.term.includes(c.han))?`<button class="lessonLink" onclick="findWord('${c.han}')">Explore words with ${c.han} ${icon('arrow-right')}</button>`:''}</div>`
 }
@@ -299,12 +304,13 @@ function render(scroll=true){
   else wordLesson(wid)
  }
  else if(speaking)cantonese(page)
+ else if(page==='radicals')radicalGuide()
  else if(page==='characters')library()
  else if(page==='quiz')quiz()
  else if(page==='practice')startQuiz(true)
  else if(page.startsWith('lesson-')&&course[id])lesson(id)
  else dashboard()
- document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('selected',a.hash==='#'+(page.startsWith('missed')||page==='practice'?'quiz':studyingWords?'words':speaking?'cantonese':['quiz','characters'].includes(page)?page:'learn')))
+ document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('selected',a.hash==='#'+(page.startsWith('missed')||page==='practice'?'quiz':studyingWords?'words':speaking?'cantonese':page==='radicals'?'characters':['quiz','characters'].includes(page)?page:'learn')))
  streak();icons()
  if(scroll)window.scrollTo(0,0)
 }

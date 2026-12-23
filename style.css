@@ -203,3 +203,36 @@ nav a{font-size:13px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 .dailyScore{display:block;width:fit-content;margin-top:12px;color:#583baa;text-decoration:underline;font-size:15px;position:relative}
 .finish .nextLesson{display:flex;align-items:center;justify-content:center;gap:12px;border:1px solid currentColor;border-radius:14px;padding:12px 20px;width:fit-content;font-weight:700;color:var(--green)}
+
+/* Radical guide */
+.radLink,.radNote,.radDemo{background:#e7f5ef;color:#11584c;border-radius:14px}
+.radLink{margin-top:16px;padding:13px 16px;border:1px solid #c4e5d9;font-size:15px}
+.radLink:hover{background:#d5efe3}
+.radLink svg:last-child{margin-left:auto}
+.radNote{font-size:15px;padding:12px;margin:14px auto;max-width:490px;line-height:1.55}
+.radGuide .lessonLink{margin:0 0 16px}
+.radGuide p{line-height:1.55;max-width:75ch;margin:10px 0;color:#49615a}
+.radGuide p button{display:inline;color:var(--green);text-decoration:underline;text-underline-offset:3px}
+.radDemo,.radHead,.radRow{display:flex;gap:14px;align-items:center}
+.radDemo{justify-content:center;padding:20px 8px;margin:22px 0;text-align:center;font-weight:650}
+.radDemo b,.radHead strong,.radRow [lang]{display:block;font:500 40px/1.35 "Noto Sans CJK SC","PingFang SC",sans-serif}
+.radDemo div:nth-child(2),.radRow small{color:#654ba6}
+.radDemo .sound{background:white;color:var(--green)}
+.radGuide .search{max-width:620px;margin-bottom:12px}
+#radCount{font-size:14px}
+#radGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:18px}
+#radGrid .panel{padding:20px}
+.radHead strong{padding:4px 12px;border-radius:14px;background:#e7f5ef;color:var(--green)}
+.radHead h2{font-size:22px}
+.radRow{padding:14px 0;border-top:1px solid var(--line)}
+.radRow button:first-child{flex:1;text-align:left;justify-content:start;font-size:15px}
+.radRow button:first-child:hover{color:var(--green)}
+.radRow [lang]{font-size:32px}
+.radRow small{display:block;margin-top:4px;font-size:14px;line-height:1.45;font-weight:500}
+@media(max-width:600px){
+ .radDemo{gap:6px;font-size:13px}
+ .radDemo b{font-size:30px}
+ #radGrid .panel{padding:14px}
+ .radRow{gap:6px}
+ .columns .radLink{order:-1;margin-top:0}
+}

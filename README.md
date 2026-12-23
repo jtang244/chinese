@@ -6,6 +6,10 @@ No download or sign-in is needed. Bookmark the link on your phone or computer. B
 
 Learn **2,000 simplified Chinese characters** in 400 five-character lessons. Each card has tone-marked pinyin, an English meaning, an example with a translation, and Mandarin audio for both the character and the example.
 
+## Common radicals
+
+Open [Common radicals](https://jtang244.github.io/chinese/#radicals) from Learn or Characters. Search by radical, character, pinyin or English meaning. Select 青, 包 or 良 to compare characters with the same sound component. Play each example to hear how the pronunciation varies. The guide uses selected examples from the course, and their lesson cards include the same clues.
+
 ## Choose a Mandarin unit
 
 The **Lesson path** has 20 units of 100 characters. Use the arrows or open the unit menu to jump ahead. Unit 1 keeps the original 20 topic lessons. Units 2–20 introduce another 1,900 characters in approximate frequency order, with common words and short phrases for context.
