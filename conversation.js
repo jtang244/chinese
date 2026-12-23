@@ -115,6 +115,7 @@ function speakingHome(){
  <aside><section class="panel recall"><h2>Cantonese daily quiz</h2>
  <p>${daily?.finished?'Today’s score · '+(daily.list.length-daily.miss.length)+' / '+daily.list.length:n?'Review your phrases with listening and speaking questions.':'Try five starter phrases. Future quizzes use your practiced lines.'}</p>
  <a class="primary" href="${daily?.finished?'#cantonese-practice':'#cantonese-quiz'}">${daily?daily.finished?'New quiz':'Resume quiz':'Start quiz'}${icon('arrow-right')}</a>${daily?.finished?'<a class="dailyScore" href="#cantonese-quiz">Daily results</a>':''}</section>
+ ${customLink('cantonese')}
  <section id="tones" class="panel"></section>
  ${n?`<section class="panel"><h2>Speak from memory</h2><p>Try five Mandarin cues without affecting your daily score.</p><a class="outline" href="#recall">Extra practice</a></section>`:''}</aside></div>`
  $('#phraseFind').value=phraseSearch

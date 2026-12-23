@@ -6,6 +6,16 @@ No download or sign-in is needed. Bookmark the link on your phone or computer. B
 
 Learn **2,000 simplified Chinese characters** in 400 five-character lessons. Each card has tone-marked pinyin, an English meaning, an example with a translation, and Mandarin audio for both the character and the example.
 
+## Custom quizzes
+
+Open [Custom quiz](https://jtang244.github.io/chinese/#custom) on Learn or Daily quiz. Choose 1–100 questions and one or more question types. Characters and words offer meaning, pinyin and listening. Cantonese uses Jyutping. For radicals, practice meanings or identify the radical or sound component in a character.
+
+Choose the entire course or restrict prompts to learned characters, learned words or practiced phrases. Answer choices can come from the full course. A new shuffle starts when the pool runs out. The browser remembers your last settings. New quiz uses the same settings, and Retry missed repeats only incorrect questions. Daily scores and schedules stay separate. Character and word mistakes count toward Commonly missed.
+
+## Common radicals
+
+Open [Common radicals](https://jtang244.github.io/chinese/#radicals) from Learn or Characters. Search by radical, character, pinyin or English meaning. Select 青, 包 or 良 to compare characters with the same sound component. Play each example to hear how the pronunciation varies. The guide uses selected examples from the course, and their lesson cards include the same clues.
+
 ## Choose a Mandarin unit
 
 The **Lesson path** has 20 units of 100 characters. Use the arrows or open the unit menu to jump ahead. Unit 1 keeps the original 20 topic lessons. Units 2–20 introduce another 1,900 characters in approximate frequency order, with common words and short phrases for context.

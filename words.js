@@ -71,6 +71,7 @@ function wordHome(){
  <div id="wordBrowse"></div></section><aside>
  <section class="panel recall"><h2>Daily word quiz</h2><p>${q?.finished?'Today’s score · '+q.score+' / '+q.list.length:n?'Test meanings, listening and character order with the words you’ve learned.':'Learn a word to add it to your daily quiz.'}</p>
  <a href="${q?.finished?'#word-practice':n?'#word-quiz':'#word-1'}" class="primary">${q?q.finished?'New quiz':'Resume quiz':n?'Start quiz':'First lesson'} ${icon('arrow-right')}</a>${q?.finished?'<a class="dailyScore" href="#word-quiz">Daily results</a>':''}</section>
+ ${customLink('words')}
  ${missedLink()}
  <section class="panel"><h2>How words fit together</h2><p>The first 50 lessons include full sentences and hints for each character. Later sets focus on reading and listening.</p><p>Start with 电脑 (computer), then compare more words with 电.</p><button class="outline" onclick="findWord('电')">Explore 电 ${icon('arrow-right')}</button></section>
  </aside></div>`
