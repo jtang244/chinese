@@ -42,13 +42,6 @@ function soundMatch(py,reading){
  if(root(py).replace(/^[bpmfdtnlgkhjqxzcsryw]h?/,'')===root(reading).replace(/^[bpmfdtnlgkhjqxzcsryw]h?/,''))return 'Same final, different initial'
  return 'Sounds differ today'
 }
-function radicalNote(c){
- for(const r of radicals){
-  const e=r.examples.find(x=>x.han===c.han)
-  if(e)return `<div class="radNote"><b>${r.form} · ${r.name}</b> hints at meaning. ${e.sound} (${e.reading}) hints at sound. ${soundMatch(c.py,e.reading)}.</div>`
- }
- return ''
-}
 function radicalGuide(){
  main.innerHTML=`<section class="radGuide"><a class="lessonLink" href="#characters">${icon('arrow-left')} Characters</a>
  <h1>Common radicals</h1>${customLink('radicals')}
