@@ -12,6 +12,10 @@ Open [Custom quiz](https://jtang244.github.io/chinese/#custom) on Learn or Daily
 
 Choose the entire course or restrict prompts to learned characters, learned words or practiced phrases. Answer choices can come from the full course. A new shuffle starts when the pool runs out. The browser remembers your last settings. New quiz uses the same settings, and Retry missed repeats only incorrect questions. Daily scores and schedules stay separate. Character and word mistakes count toward Commonly missed.
 
+## Character parts
+
+Open a lesson or a character card to see a breakdown on 168 selected characters. **Meaning + sound** shows what the components mean separately and compares the sound clue with the full character. **Memory aid** offers a visual way to remember the modern written form without claiming a historical origin. Try 你 and 好 in [lesson 1](https://jtang244.github.io/chinese/#lesson-1) or search for 妈, 清 and 森 in [Characters](https://jtang244.github.io/chinese/#characters).
+
 ## Common radicals
 
 Open [Common radicals](https://jtang244.github.io/chinese/#radicals) from Learn or Characters. Search by radical, character, pinyin or English meaning. Select 青, 包 or 良 to compare characters with the same sound component. Play each example to hear how the pronunciation varies. The guide uses selected examples from the course, and their lesson cards include the same clues.
