@@ -109,6 +109,7 @@ function speakingHome(){
  <h1>Speak Cantonese</h1><p>1,000 phrases in 104 lessons.<br>Listen in Mandarin. Answer in Cantonese.</p>
  <div class="startTalk"><a href="${sceneLink(s)}" class="primary">${n===1000?'Practice again':n||state.lastScene!=null?'Keep speaking':'Start speaking'}${icon('arrow-right')}</a>
  <a class="tryTalk" href="#talk-9">${icon('messages-square')}Try a dialogue</a></div></section>
+ ${yueLink()}
  <div class="columns spoken"><section><div class="heading"><h2>Conversations</h2><small>${n} / 1,000 practiced</small></div>
  <div class="search phraseFind">${icon('search')}<input id="phraseFind" aria-label="Search all conversations" type="search" placeholder="Search all lessons, pinyin or Jyutping" oninput="phraseSearch=this.value;listScenes()"></div>
  <div id="topicSelect">${topicSelector()}</div><div id="sceneList"></div></section>

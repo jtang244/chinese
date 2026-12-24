@@ -41,6 +41,14 @@ Word progress is separate from individual character and Cantonese progress. Piny
 
 ![A Mandarin word lesson showing 电脑, its characters and an example sentence](words.png)
 
+## Cantonese words
+
+Open [Cantonese words](https://jtang244.github.io/chinese/#yue-words) from Words or Cantonese. Browse 100 words and expressions in 20 five-word topics. Search by traditional Chinese, English or Jyutping with or without tone numbers. Try 奶茶, milk tea or naai5 caa4.
+
+Each card highlights the word in an existing recorded Cantonese phrase. Play the whole phrase at normal or slow speed and expand the Mandarin equivalent to compare. Choose **Got it** to save progress separately from conversations. Backups include learned Cantonese words.
+
+After five words, quiz the topic or continue. [Custom quiz](https://jtang244.github.io/chinese/#custom-yuewords) offers meaning, Jyutping and listening questions for all words or learned words only. In listening questions, choose the word you hear in the phrase.
+
 ## Learn Cantonese by ear
 
 Open [Speak Cantonese](https://jtang244.github.io/chinese/#cantonese) for **1,000 phrases in 104 lessons**. Start with eight five-phrase lessons or jump straight into 96 ten-turn conversations. Use the topic selector or search all lessons by English, pinyin, Jyutping or Chinese. Reading characters is optional.

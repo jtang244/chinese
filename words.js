@@ -65,6 +65,7 @@ function wordHome(){
  main.innerHTML=`<section class="hero wordHero"><div class="eyebrow">${icon('book-open')} Mandarin words · Lesson ${pad(l.id+1)}</div>
  <h1>${l.title}</h1><div class="tiles" lang="zh-CN">${l.items.map(w=>`<button title="${w.py}" onclick="wordDetail('${w.term}')">${w.term}</button>`).join('')}</div>
  <a class="primary" href="#word-${l.id+1}">${wordCount(l)===5?'Review':wordCount(l)?'Continue':'Start'} lesson ${icon('arrow-right')}</a></section>
+ ${yueLink()}
  <div class="columns spoken wordHome"><section><div class="heading"><h2>Word lessons</h2><small>${n} / 2,000 learned</small></div>
  <div class="search phraseFind">${icon('search')}<input id="wordFind" type="search" aria-label="Search 2,000 words" placeholder="Search words, pinyin or English" oninput="wordQuery=this.value;wordResults()">
  <select aria-label="Word status" onchange="wordScope=this.value;wordResults()"><option>All</option><option>Learned</option><option>New</option></select></div>

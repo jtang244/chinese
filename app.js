@@ -152,7 +152,7 @@ function settings(){
  <input id="restore" type="file" accept=".json" hidden onchange="importProgress(this.files[0])"><small id="importNotice" role="status"></small>`)
 }
 function backup(){
- const data={format:'HanziPath-1',known:state.known,words:state.words||{},misses:state.misses,spoken:practiced(),days:state.days}
+ const data={format:'HanziPath-1',known:state.known,words:state.words||{},misses:state.misses,spoken:practiced(),yueWords:state.yueWords||[],days:state.days}
  const a=document.createElement('a')
  a.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}))
  a.download='HanziPath-'+new Date().toISOString().slice(0,10)+'.json'
@@ -167,19 +167,22 @@ async function importProgress(file){
   if(file.size>1500000)throw Error()
   const data=JSON.parse(await file.text())
   const items=Object.entries(data.known),savedWords=Object.entries(data.words||{})
+  const savedYue=data.yueWords??[]
+  if(!Array.isArray(savedYue)||!savedYue.every(term=>yueWords.some(w=>w.yue===term)))throw Error()
   const misses=Object.entries(data.misses||{})
   if(!misses.every(([t,m])=>(byHan(t)||wordMap.has(t))&&Number.isSafeInteger(m.count)&&m.count>=0&&[0,1,2].includes(m.run)&&Number.isSafeInteger(m.time)&&m.time>=0&&m.time<Date.now()+86400000))throw Error()
   if(!savedWords.every(([term,s])=>wordMap.has(term)&&validDay(s.last)&&Number.isInteger(s.box)&&s.box>=0&&s.box<=6))throw Error()
   if(data.format!=='HanziPath-1'||!data.days.every(validDay)||!data.spoken.every(id=>Number.isInteger(id)&&phrases[id])||
     !items.every(([h,s])=>byHan(h)&&validDay(s.last)&&Number.isInteger(s.box)&&s.box>=0&&s.box<=6))throw Error()
   if(!note.isConnected||!modal.open)return
-  note.textContent='Merge '+items.length+' characters, '+savedWords.length+' words, '+data.spoken.length+' phrases and their review history?'
+  note.textContent='Merge '+items.length+' characters, '+savedWords.length+' Mandarin words, '+savedYue.length+' Cantonese words, '+data.spoken.length+' phrases and their review history?'
   const button=document.createElement('button')
   button.className='primary';button.textContent='Merge progress'
   button.onclick=()=>{
    for(const [h,{last,box}] of items){
     if(!state.known[h]||last>state.known[h].last)state.known[h]={last,box}
    }
+   state.yueWords=[...new Set([...(state.yueWords||[]),...savedYue])]
    state.words??={}
    for(const [term,{count,run,time}] of misses){
     const old=state.misses[term]
@@ -293,7 +296,8 @@ function render(scroll=true){
  autoPlay=false;role=''
  if(page!=='recall')drill=null
  if(page!=='quiz')session=null
- const speaking=['cantonese','cantonese-quiz','cantonese-practice','recall'].includes(page)||(/^(speak|talk)-[0-9]+$/.test(page)&&!!scenes[id])
+ const vocabWord=/^yue-word-\d+$/.test(page)&&yueWords[Number(page.slice(9))-1]
+ const speaking=!!vocabWord||page==='yue-words'||['cantonese','cantonese-quiz','cantonese-practice','recall'].includes(page)||(/^(speak|talk)-[0-9]+$/.test(page)&&!!scenes[id])
  const wid=Number(page.split('-').pop())-1
  const studyingWords=page==='words'||page==='word-quiz'||page==='word-practice'||(/^word-(test-)?[0-9]+$/.test(page)&&!!wordLessons[wid])
  if(page==='custom-run'&&customRound)showCustom()
@@ -306,6 +310,8 @@ function render(scroll=true){
   else if(page.startsWith('word-test-'))startWords(wid)
   else wordLesson(wid)
  }
+ else if(vocabWord)yueStudy(vocabWord)
+ else if(page==='yue-words')yueHome()
  else if(speaking)cantonese(page)
  else if(page==='radicals')radicalGuide()
  else if(page==='characters')library()
@@ -318,6 +324,6 @@ function render(scroll=true){
  if(scroll)window.scrollTo(0,0)
 }
 window.onhashchange=()=>render()
-setInterval(()=>{if(today!==day()){today=day();if(!/^#(custom|lesson-|word-(test-)?[0-9]|talk-|speak-|recall)/.test(location.hash))render(false);else {streak();icons()}}},15000)
+setInterval(()=>{if(today!==day()){today=day();if(!/^#(custom|yue-word|lesson-|word-(test-)?[0-9]|talk-|speak-|recall)/.test(location.hash))render(false);else {streak();icons()}}},15000)
 initMisses()
 render()

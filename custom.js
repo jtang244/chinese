@@ -1,5 +1,5 @@
 // Daily reviews keep their own scores and schedules. Only the builder preferences persist.
-const customSubjects={characters:'Characters',words:'Words',radicals:'Radicals',cantonese:'Cantonese'}
+const customSubjects={characters:'Characters',words:'Words',radicals:'Radicals',cantonese:'Cantonese phrases',yuewords:'Cantonese words'}
 const customTypes={
  meaning:['Meaning','What does this mean?'],
  pinyin:['Pinyin','Which pinyin is correct?'],
@@ -8,7 +8,7 @@ const customTypes={
  radical:['Find the radical','Which radical gives a meaning clue?'],
  sound:['Sound component','Which part hints at pronunciation?']
 }
-const modesFor=s=>s==='radicals'?['meaning','radical','sound']:['meaning',s==='cantonese'?'jyutping':'pinyin','listening']
+const modesFor=s=>s==='radicals'?['meaning','radical','sound']:['meaning',['cantonese','yuewords'].includes(s)?'jyutping':'pinyin','listening']
 let customRound
 function customLink(subject=''){
  return `<a class="customLink" href="#custom${subject?'-'+subject:''}">${icon('sliders-horizontal')} Custom quiz ${icon('chevron-right')}</a>`
@@ -37,6 +37,7 @@ function customSettings(){
 function customItems(s,limited){
  if(s==='characters')return limited?learned():all
  if(s==='words')return limited?wordList.filter(wordKnown):wordList
+ if(s==='yuewords')return limited?yueWords.filter(yueKnown):yueWords
  if(s==='cantonese')return limited?practiced().map(i=>phrases[i]).filter(Boolean):phrases
  return radicals
 }
@@ -54,9 +55,10 @@ function customCard(item,s,type){
   const e=shuffle(item.examples)[0],c=byHan(e.han)
   return {prompt:e.han,answer:type==='radical'?item.form:e.sound,info:`${c.py} · ${c.meaning}<br>${item.form} · ${item.name} &nbsp; ${e.sound} · ${e.reading} (sound clue)`,audio:audioPath(c.han,'word')}
  }
- const prompt=item.han||item.term||item.yue,py=s==='cantonese'?item.jp:item.py,meaning=item.meaning||item.en
+ const prompt=item.han||item.term||item.yue,py=item.jp||item.py,meaning=item.meaning||item.en
  const audio=s==='characters'?audioPath(prompt,'word'):s==='words'?wordAudio(item):'speech/'+item.id+'-yue.mp3'
- return {prompt,py,audio,answer:type==='meaning'?meaning:type==='listening'?prompt:py,info:`${prompt} · ${py} · ${meaning}`}
+ const context=s==='yuewords'?'<br>'+phrases[item.id].yue+' · '+phrases[item.id].en:''
+ return {prompt,py,audio,answer:type==='meaning'?meaning:type==='listening'?prompt:py,info:`${prompt} · ${py} · ${meaning}${context}`}
 }
 function customQuestion(item,subject,type,pool){
  const card=customCard(item,subject,type)
@@ -65,6 +67,7 @@ function customQuestion(item,subject,type,pool){
   const other=customCard(candidate,subject,type)
   if(other.prompt===card.prompt||options.includes(other.answer))continue
   if(type==='listening'&&other.py===card.py)continue
+  if(subject==='yuewords'&&type==='listening'&&phrases[item.id].yue.includes(other.prompt))continue
   options.push(other.answer)
   if(options.length===4)break
  }
@@ -79,7 +82,7 @@ function buildCustom(settings){
   save()
  }
  const {subject,count,learned,types}=settings
- const pool=customItems(subject,false),targets=customItems(subject,learned)
+ const pool=customItems(subject,false),targets=settings.topic!=null?yueTopics[settings.topic].items:customItems(subject,learned)
  if(!targets.length)return customBuilder(subject)
  let deck=[],modes=[]
  const questions=Array.from({length:count},()=>{
@@ -109,18 +112,18 @@ function showCustom(){
  stop()
  const {settings,questions,index}=customRound,q=questions[index]
  const title=customSubjects[settings.subject]
- const back='<a href="#custom">'+icon('arrow-left')+' Edit quiz</a>'
+ const back=settings.subject==='yuewords'?`<a href="#yue-words">${icon('arrow-left')} Words</a>`:'<a href="#custom">'+icon('arrow-left')+' Edit quiz</a>'
  let html
  if(!q){
   const missed=questions.filter(x=>x.pick!==x.answer)
   html=`<h1>${questions.length-missed.length} / ${questions.length} correct</h1><div class="panel finish">
   <button class="primary" onclick="buildCustom(customRound.settings)">New quiz</button>
-  ${missed.length?`<button onclick="retryCustom()">Retry missed (${missed.length})</button>`:''}<a href="#custom">Change settings</a>
+  ${missed.length?`<button onclick="retryCustom()">Retry missed (${missed.length})</button>`:''}<a href="${settings.subject==='yuewords'?'#custom-yuewords':'#custom'}">Change settings</a>
   ${missed.map(x=>`<p>${customTypes[x.type][0]} · ${x.prompt} → <b>${x.answer}</b></p>`).join('')}</div>`
  }else{
   const answered=q.pick!==undefined
   const audio='<button class="sound" aria-label="Play audio" onclick="playClip(customRound.questions[customRound.index].audio,this)">'+icon('volume-2')+'</button>'
-  html=`<h1>${customTypes[q.type][1]}</h1><section class="panel">
+  html=`<h1>${settings.subject==='yuewords'&&q.type==='listening'?'Which word is in the phrase?':customTypes[q.type][1]}</h1><section class="panel">
   <div class="question" lang="zh-CN">${q.type==='listening'?audio:q.prompt}</div>
   <div class="options">${q.options.map((value,i)=>`<button onclick="chooseCustom(${i})" ${answered?'disabled':''} class="${!answered?'':value===q.answer?'done':value===q.pick?'wrong':''}">${value}</button>`).join('')}</div>
   ${answered?`<p role="status"><b>${q.pick===q.answer?'Correct!':'Answer · '+q.answer}</b><br>${q.info} ${q.audio&&q.type!=='listening'?audio:''}</p>
