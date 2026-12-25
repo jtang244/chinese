@@ -113,5 +113,5 @@ function scoreMiss(t){
  const q=state.retry.questions[state.retry.index]
  if(!q||q.answer)return
  q.answer=t;noteAnswer(q.t,t===q.t)
- save(true);streak();missedQuiz()
+ save(true);streak();missedQuiz();revealAnswer()
 }

@@ -106,7 +106,7 @@ function chooseCustom(i){
  if(q.pick!==undefined)return
  q.pick=q.options[i]
  if(['characters','words'].includes(settings.subject))noteAnswer(q.prompt,q.pick===q.answer)
- save(true);streak();showCustom()
+ save(true);streak();showCustom();revealAnswer()
 }
 function showCustom(){
  stop()

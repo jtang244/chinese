@@ -67,7 +67,7 @@ function wordHome(){
  <a class="primary" href="#word-${l.id+1}">${wordCount(l)===5?'Review':wordCount(l)?'Continue':'Start'} lesson ${icon('arrow-right')}</a></section>
  ${yueLink()}
  <div class="columns spoken wordHome"><section><div class="heading"><h2>Word lessons</h2><small>${n} / 2,000 learned</small></div>
- <div class="search phraseFind">${icon('search')}<input id="wordFind" type="search" aria-label="Search 2,000 words" placeholder="Search words, pinyin or English" oninput="wordQuery=this.value;wordResults()">
+ <div class="search phraseFind">${icon('search')}<input id="wordFind" type="search" aria-label="Search 2,000 words" placeholder="手机, phone" oninput="wordQuery=this.value;wordResults()">
  <select aria-label="Word status" onchange="wordScope=this.value;wordResults()"><option>All</option><option>Learned</option><option>New</option></select></div>
  <div id="wordBrowse"></div></section><aside>
  <section class="panel recall"><h2>Daily word quiz</h2><p>${q?.finished?'Today’s score · '+q.score+' / '+q.list.length:n?'Test meanings, listening and character order with the words you’ve learned.':'Learn a word to add it to your daily quiz.'}</p>
@@ -216,9 +216,9 @@ function answerWord(answer){
   const r=state.words[q.term]
   r.last=day();r.box=ok?Math.min(6,r.box+1):0
  }
- save(true);streak();wordQuestion()
+ save(true);streak();wordQuestion();revealAnswer()
 }
 function forwardWord(){
  wordRound.finished=++wordRound.pos===wordRound.list.length
- save();wordQuestion()
+ save();wordQuestion();window.scrollTo(0,0)
 }

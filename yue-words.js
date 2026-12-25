@@ -38,7 +38,7 @@ function yueHome(){
  <p>Learn five words at a time.<br>Hear each one in context.</p>
  <a class="primary" href="#yue-word-${next?next.index+1:1}">${next?next.index?'Next word':'Start learning':'Review words'} ${icon('arrow-right')}</a></section>
  <div class="yueTools">${customLink('yuewords')}
- <div class="search">${icon('search')}<input type="search" placeholder="Word, Jyutping or English" aria-label="Search Cantonese words" oninput="yueQuery=this.value;yueResults()">
+ <div class="search">${icon('search')}<input type="search" placeholder="奶茶, naai5, tea" aria-label="Search Cantonese words" oninput="yueQuery=this.value;yueResults()">
  <select aria-label="Cantonese word status" onchange="yueFilter=this.value;yueResults()"><option value="all">All</option><option value="new">New</option><option value="known">Learned</option></select></div></div>
  <div id="yueGrid"></div>`
  $('.yueTools input').value=yueQuery
