@@ -48,7 +48,7 @@ function radicalGuide(){
  <p>A radical (部首) is the part used to look up a character in a dictionary. It often hints at meaning. In many characters, another part hints at pronunciation. Sounds have changed over time, so always check the pinyin and tone.</p>
  <div class="radDemo"><div><b>氵</b>water</div> + <div><b>青</b>qīng</div> → <div><b>清</b>qīng · clear</div>${listen('清')}</div>
  <p>Compare <button onclick="filterFamily('青')">青 qīng</button>, <button onclick="filterFamily('包')">包 bāo</button> or <button onclick="filterFamily('良')">良 liáng</button> across different radicals. Tap an example for its lesson card.</p>
- <div class="search">${icon('search')}<input type="search" aria-label="Search radicals" placeholder="Radical, sound, pinyin or meaning" oninput="radicalResults()"></div>
+ <div class="search">${icon('search')}<input type="search" aria-label="Search radicals" placeholder="氵, qing, water" oninput="radicalResults()"></div>
  <p id="radCount" role="status"></p><div id="radGrid"></div></section>`
  radicalResults()
 }

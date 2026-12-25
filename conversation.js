@@ -111,7 +111,7 @@ function speakingHome(){
  <a class="tryTalk" href="#talk-9">${icon('messages-square')}Try a dialogue</a></div></section>
  ${yueLink()}
  <div class="columns spoken"><section><div class="heading"><h2>Conversations</h2><small>${n} / 1,000 practiced</small></div>
- <div class="search phraseFind">${icon('search')}<input id="phraseFind" aria-label="Search all conversations" type="search" placeholder="Search all lessons, pinyin or Jyutping" oninput="phraseSearch=this.value;listScenes()"></div>
+ <div class="search phraseFind">${icon('search')}<input id="phraseFind" aria-label="Search all conversations" type="search" placeholder="Search lessons or phrases" oninput="phraseSearch=this.value;listScenes()"></div>
  <div id="topicSelect">${topicSelector()}</div><div id="sceneList"></div></section>
  <aside><section class="panel recall"><h2>Cantonese daily quiz</h2>
  <p>${daily?.finished?'Today’s score · '+(daily.list.length-daily.miss.length)+' / '+daily.list.length:n?'Review your phrases with listening and speaking questions.':'Try five starter phrases. Future quizzes use your practiced lines.'}</p>
@@ -213,7 +213,7 @@ function dailyQuestion(){
  main.innerHTML=`<div class="study oral"><div class="heading"><a href="#cantonese">← Cantonese</a><small>${drill.practice?'Practice':'Daily quiz'} · ${pos+1} / ${list.length}</small></div>
  <h1>Which Mandarin phrase matches?</h1><section class="panel">
  <button class="sound" id="hear" aria-label="Hear Cantonese" onclick="playPhrase(${id},'yue',this)">${icon('volume-2')}</button>
- ${choices[pos].map(x=>`<div class="listenChoice"><button class="sound" aria-label="Hear Mandarin" onclick="playPhrase(${x},'mand',this)">${icon('volume-2')}</button><button ${pick!=null?'disabled':''} class="${pick==null?'':x===id?'done':pick===x?'wrong':''}" onclick="drill.pick=${x};save();dailyQuestion()">${phrases[x].pinyin}</button></div>`).join('')}
+ ${choices[pos].map(x=>`<div class="listenChoice"><button class="sound" aria-label="Hear Mandarin" onclick="playPhrase(${x},'mand',this)">${icon('volume-2')}</button><button ${pick!=null?'disabled':''} class="${pick==null?'':x===id?'done':pick===x?'wrong':''}" onclick="drill.pick=${x};save();dailyQuestion();revealAnswer()">${phrases[x].pinyin}</button></div>`).join('')}
  ${pick!=null?`<p role="status">${pick===id?'Correct!':'Answer'} · ${c.en}<br>${c.jp}</p><button class="primary" onclick="scoreDaily(${pick===id})">Continue →</button>`:'<p>Tap the speaker for audio, then choose the matching phrase.</p>'}</section></div>`
  icons();if(pick==null)$('#hear').click()
 }

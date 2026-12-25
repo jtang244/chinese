@@ -96,7 +96,7 @@ function dashboard(){
 }
 function library(){
  main.innerHTML=`<div class="heading"><h1>Characters</h1><span>${learned().length} / 2,000 learned</span></div>${radicalLink()}
- <div class="search">${icon('search')}<input type="search" placeholder="Search characters, pinyin or English" aria-label="Search characters" oninput="query=this.value;results()">
+ <div class="search">${icon('search')}<input type="search" placeholder="好, hao, good" aria-label="Search characters" oninput="query=this.value;results()">
  <select aria-label="Filter characters" onchange="scope=this.value;results()"><option>All</option><option>Learned</option><option>New</option></select></div><div id="pages"></div><div id="grid"></div><div id="more"></div>`
  $('input').value=query;$('select').value=scope;results(libraryPage)
 }
@@ -202,6 +202,7 @@ function frame(label,title,content){
 }
 function lesson(id,i){
  stop()
+ if(i!=null&&matchMedia('(max-width:760px)').matches)window.scrollTo(0,0)
  let l=course[id]
  if(i==null)i=Math.max(0,l.items.findIndex(c=>!known(c)))
  state.active=id;save()
@@ -273,6 +274,12 @@ function quiz(){
  <div class="options">${q.options.map(h=>`<button ${q.answer?'disabled':''} class="${!q.answer?'':h===q.h?'done':h===q.answer?'wrong':''}" onclick="answer('${h}')">${[byHan(h).meaning,byHan(h).py,h][q.type]}</button>`).join('')}</div>
  ${q.answer?`<p role="status">${q.answer===q.h?'Correct!':'Answer'} · ${q.h} ${c.py} — ${c.meaning} ${listen(q.h)}</p><button class="primary" onclick="forward()">${index===questions.length-1?'See results':'Next question'} →</button>`:''}`)
 }
+// Keep feedback and the next step above the phone navigation bar.
+function revealAnswer(){
+ if(matchMedia('(max-width:760px)').matches){
+  $('.study [role="status"] + .primary')?.scrollIntoView({block:'nearest'})
+ }
+}
 function answer(h){
  const q=session.questions[session.index]
  if(q.answer)return
@@ -282,11 +289,11 @@ function answer(h){
  let s=state.known[q.h]
  s.last=day();s.box=h===q.h?Math.min(6,s.box+1):0
  }
- save(true);quiz()
+ save(true);quiz();revealAnswer()
 }
 function forward(){
  if(++session.index===session.questions.length)session.finished=true
- save();quiz()
+ save();quiz();window.scrollTo(0,0)
 }
 function render(scroll=true){
  stop()
@@ -319,7 +326,12 @@ function render(scroll=true){
  else if(page==='practice')startQuiz(true)
  else if(page.startsWith('lesson-')&&course[id])lesson(id)
  else dashboard()
- document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('selected',a.hash==='#'+(page.startsWith('missed')||page.startsWith('custom')||page==='practice'?'quiz':studyingWords?'words':speaking?'cantonese':page==='radicals'?'characters':['quiz','characters'].includes(page)?page:'learn')))
+ const activeTab='#'+(page.startsWith('missed')||page.startsWith('custom')||page==='practice'?'quiz':studyingWords?'words':speaking?'cantonese':page==='radicals'?'characters':['quiz','characters'].includes(page)?page:'learn')
+ document.querySelectorAll('nav a').forEach(a=>{
+  a.classList.toggle('selected',a.hash===activeTab)
+  if(a.hash===activeTab)a.setAttribute('aria-current','page')
+  else a.removeAttribute('aria-current')
+ })
  streak();icons()
  if(scroll)window.scrollTo(0,0)
 }

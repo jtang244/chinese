@@ -1,0 +1,107 @@
+/* Reserve a bottom row for the five main destinations on phones. */
+@media (max-width:760px){
+ :root{--dock:calc(64px + env(safe-area-inset-bottom,0px));scroll-padding-bottom:calc(var(--dock) + 80px)}
+ body{padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) 0 env(safe-area-inset-left,0px)}
+ .bar{padding:7px 0;flex-wrap:nowrap;gap:6px}
+ .tools{gap:9px}
+ .tools button,.close,.sound,.mini .sound,.unitNav button,.pagination button{width:44px;height:44px;flex:none}
+ .bar nav{position:fixed;z-index:20;inset:auto 0 0;display:grid;grid-template-columns:1fr 1.22fr 1fr 1.08fr 1.22fr;gap:0;height:var(--dock);padding:0 env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px);background:white;border-top:1px solid var(--line);box-shadow:0 -4px 18px #123e320a}
+ .bar nav a{min-width:0;font-size:clamp(11px,3vw,13px);flex-direction:column;gap:4px;letter-spacing:-.02em}
+ .bar nav svg{width:22px;height:22px}
+ nav .selected{background:linear-gradient(#e4f6ef,white);font-weight:800}
+ nav .selected:after{top:0;bottom:auto;width:60%}
+ main.wrap{margin:14px auto 0;padding-bottom:calc(var(--dock) + 22px)}
+ #toast:not(:empty){bottom:calc(var(--dock) + 10px);width:max-content;max-width:90%;z-index:22;pointer-events:none}
+ button,a,select,summary{touch-action:manipulation}
+ .primary,.daily .primary,.startTalk a,.related button,.wordSteps button,.wordHero .tiles button,.steps button,.tiles button,.playtools button,#micControls button,.lessonLink,.pinWord,.heading a,.yuePlay button,.reviewLine,.finish>a,.finish>button,.actions button,.dailyScore{min-height:44px}
+ .tiles button,.steps button{min-width:44px}
+ .hero:not(.wordHero) .tiles{gap:clamp(5px,1.8vw,10px)}
+ .hero:not(.wordHero) .tiles button{width:clamp(44px,12vw,54px);height:clamp(44px,12vw,54px)}
+ .hero h1{max-width:100%;text-wrap:balance}
+ .hero{border-radius:20px}
+ .heading{margin-bottom:10px}
+ .heading h1{font-size:clamp(24px,6vw,30px)}
+ .heading>span,.heading>small{text-align:right}
+ .heading a{flex-shrink:0}
+ .row>div,.heading>*,.columns>*{min-width:0}
+ .row h3,.options button,.mini button,.entry,.wordEntry,.study p,.dialogue,.reviewLine{overflow-wrap:anywhere}
+ .row .end{flex:none}
+ /* Keep daily practice and topic shortcuts together, above the lesson path. */
+ .columns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
+ .columns>section,.columns>aside>section,.columns #tones,.columns .outline{grid-column:1/-1}
+ .columns.wordHome{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .columns.spoken:not(.wordHome){grid-template-columns:minmax(0,1fr)}
+ .columns .daily,.spoken aside .panel.recall{display:grid;grid-template-columns:1fr auto;gap:4px 8px;align-items:center;margin:0;padding:14px 15px}
+ .daily .cards{display:none}
+ .daily h2,.spoken aside .recall h2{font-size:19px}
+ .daily p,.spoken aside .recall p{margin:0;width:auto;font-size:14px;line-height:1.35}
+ .daily .primary,.spoken .recall .primary{margin:0;padding:0 12px;gap:5px;font-size:15px;grid-column:2;grid-row:1/3}
+ .daily .primary svg,.spoken .recall .primary svg{display:none}
+ .dailyScore{display:flex;align-items:center;margin:0;grid-column:1/-1}
+ .columns .customLink,.columns .radLink,.columns .missLink{order:-1;flex-direction:column;gap:6px;justify-content:center;margin:0;padding:10px 4px;font-size:13px;line-height:1.2;text-align:center;border-radius:15px}
+ .columns :is(.customLink,.radLink,.missLink) svg:first-child{width:21px;height:21px}
+ .columns :is(.customLink,.radLink,.missLink) svg:last-child,.columns .missLink span{display:none}
+ .columns.spoken:not(.wordHome) .customLink{flex-direction:row;min-height:46px;font-size:15px}
+ .columns>section{margin-top:8px}
+ .yueLink{margin-top:12px}
+ .progress{padding:18px}
+ /* Search and pagination have to share space with the native select. */
+ .search input,.custom input,.search select,.wordHome .phraseFind select,select,.unitNav select{font-size:16px}
+ .search{margin:14px 0}
+ .search input{padding:10px 6px}
+ .search select,.wordHome .phraseFind select{padding:7px}
+ select,.unitNav select,.search input{min-height:44px;min-width:0}
+ .select svg{top:12px}
+ .unitNav,.pagination{gap:5px;margin:10px 0}
+ .unitNav{padding:4px}
+ .unitNav select,.pagination select{min-width:0;flex:1;padding:6px 2px}
+ .unitNav small,.pagination small{flex:none}
+ .mini .sound{top:4px;right:4px}
+ .mini button:first-child{padding:36px 8px 18px;gap:6px}
+ .mini .glyph{margin-top:6px}
+ .study .heading{margin-bottom:0}
+ .study h1,.oral h1,.wordsStudy h1{margin:8px auto 16px;font-size:clamp(23px,6vw,27px);text-wrap:balance}
+ .entry,.wordEntry{margin:14px 0}
+ .entry .glyph{font-size:74px}
+ .example{margin:16px 0;padding:15px;line-height:1.5}
+ .example .sound{margin-left:6px}
+ .steps{gap:6px}
+ .options{grid-template-columns:1fr;gap:9px}
+ .options button{padding:13px 10px;min-height:50px;font-size:17px}
+ .question{margin:6px auto 16px}
+ .study .panel>.primary,.finish .primary{width:100%}
+ .study .actions{position:sticky;bottom:var(--dock);background:white;z-index:3;border-top:1px solid var(--line);padding:9px 0;margin:12px 0 -8px}
+ .actions .primary{min-width:48%;justify-content:center}
+ .actions button:first-child:not(.primary){padding:0 6px}
+ dialog{max-height:88vh;max-height:88dvh;overscroll-behavior:contain;border-radius:22px}
+ dialog .close{top:7px;right:7px;z-index:2}
+ dialog .lessonLink:first-of-type{max-width:72%}
+ body:has(dialog[open]){overflow:hidden}
+ .study .playtools,.actions{flex-wrap:wrap}
+ .custom form{gap:14px}
+ .custom .panel{padding:16px}
+ .custom fieldset{margin-bottom:14px}
+ .custom fieldset label{min-height:44px}
+ .custom select,#quantity{font-size:16px}
+}
+@media (max-width:370px){
+ .brand{font-size:21px}
+ .brand svg{width:30px;margin-right:4px}
+ #streak{font-size:13px;gap:3px}
+ .heading h2{font-size:19px}
+ .heading select{padding-left:8px;padding-right:28px}
+ .select svg{right:7px}
+ .columns{gap:8px}
+ .columns .daily,.spoken aside .panel.recall{padding:12px}
+ .daily .primary,.spoken .recall .primary{font-size:14px;padding:0 10px}
+ .heading span{max-width:40%}
+ .study .panel{padding-inline:11px}
+ .actions{gap:5px}
+ .actions .primary{padding-inline:12px;gap:8px}
+}
+@media(max-height:500px) and (max-width:760px){
+ :root{--dock:0px}
+ .bar{flex-wrap:wrap}
+ .bar nav{position:static;height:48px;padding:0;border:0;box-shadow:none}
+ .study .actions{position:static}
+}
