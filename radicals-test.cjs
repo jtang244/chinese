@@ -10,6 +10,12 @@ const {chromium}=require('playwright-core'),assert=require('node:assert/strict')
   await p.click('.hero .primary')
   await p.click('.steps button:has-text("好")')
   assert.match(await p.innerText('.entry .radNote'),/Memory aid.*女.*woman.*子.*child/s)
+  for(const [han,glyph,label] of [['想','心','heart'],['忘','心','heart'],['忠','心','heart'],['情','忄','heart'],['爸','父','father']]){
+   await p.evaluate(h=>detail(h),han)
+   assert.equal(await p.textContent('dialog .partList b'),glyph)
+   assert((await p.textContent('dialog .partList span')).includes(label))
+   await p.click('dialog .close')
+  }
   await p.evaluate(()=>detail('妈'))
   assert.match(await p.innerText('dialog .radNote'),/女.*马.*horse.*mā/s)
   await p.click('dialog .close')
@@ -17,6 +23,8 @@ const {chromium}=require('playwright-core'),assert=require('node:assert/strict')
    const cards=all.filter(c=>radicalNote(c))
    return cards.length>=168&&cards.every(c=>{
     lesson(c.id,course[c.id].items.indexOf(c))
+    const expected=extraClues[c.han]?.[0]
+    if(expected&&$('.partList b').textContent!==expected)return false
     return !$('.radNote').textContent.includes('undefined')&&document.body.scrollWidth<=innerWidth
    })
   }))

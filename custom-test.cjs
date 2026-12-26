@@ -52,19 +52,40 @@ const {chromium}=require('playwright-core'),assert=require('node:assert/strict')
    if(subject!=='radicals')await p.selectOption('#customScope','learned')
    for(const t of await p.locator('input[type=checkbox]').all())await t.check()
    await p.click('form button')
-   await p.waitForSelector('.options')
+   await p.waitForSelector('.custom .question')
    assert(await p.evaluate(()=>{
     const {questions,settings}=customRound
     return questions.length===100&&new Set(questions.map(q=>q.type)).size===3&&
-     questions.every(q=>q.answer&&new Set(q.options).size===4&&q.options.includes(q.answer))&&
+     questions.every(q=>q.answer&&new Set(q.options).size===(settings.learned?1:4)&&q.options.includes(q.answer))&&
      (!settings.learned||new Set(questions.map(q=>q.prompt)).size===1)&&document.body.scrollWidth<=innerWidth
    }),subject)
    if(subject!=='radicals'){
     await p.evaluate(()=>{customRound.index=customRound.questions.findIndex(q=>q.type==='listening');showCustom()})
     await p.waitForFunction(()=>sound.currentTime>0)
+    await p.getByText('Reveal answer',{exact:true}).click()
+    await p.getByText('Missed it',{exact:true}).click()
+    assert(await p.evaluate(()=>customRound.questions[customRound.index].pick===null))
    }
   }
   assert(await p.evaluate(()=>!state.quiz&&!state.wordReview&&!state.yueDaily))
+  for(const size of [2,3,6]){
+   for(const subject of ['characters','words','yuewords','cantonese']){
+    assert(await p.evaluate(({size,subject})=>{
+     state.known=Object.fromEntries(all.slice(0,size).map(c=>[c.han,{last:0,box:0}]))
+     state.words=Object.fromEntries(wordList.slice(0,size).map(w=>[w.term,{last:0,box:0}]))
+     state.yueWords=yueWords.slice(0,size).map(w=>w.yue)
+     state.spoken=phrases.slice(0,size).map(c=>c.id)
+     buildCustom({subject,count:30,learned:true,types:modesFor(subject)})
+     const allowed=customItems(subject,true)
+     return customRound.questions.every(q=>{
+      const cards=allowed.map(item=>customCard(item,subject,q.type))
+      return cards.some(c=>c.prompt===q.prompt)&&q.options.includes(q.answer)&&
+       q.options.every(v=>cards.some(c=>c.answer===v))&&
+       (q.type!=='meaning'||q.options.length===Math.min(4,size))
+     })
+    },{size,subject}),subject+' '+size)
+   }
+  }
   assert.deepEqual(errors,[])
   console.log('Custom quiz passed')
  }finally{await b.close()}

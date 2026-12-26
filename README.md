@@ -10,7 +10,7 @@ Learn **2,000 simplified Chinese characters** in 400 five-character lessons. Eac
 
 Open [Custom quiz](https://jtang244.github.io/chinese/#custom) on Learn or Daily quiz. Choose 1–100 questions and one or more question types. Characters and words offer meaning, pinyin and listening. Cantonese uses Jyutping. For radicals, practice meanings or identify the radical or sound component in a character.
 
-Choose the entire course or restrict prompts to learned characters, learned words or practiced phrases. Answer choices can come from the full course. A new shuffle starts when the pool runs out. The browser remembers your last settings. New quiz uses the same settings, and Retry missed repeats only incorrect questions. Daily scores and schedules stay separate. Character and word mistakes count toward Commonly missed.
+Choose the entire course or restrict both prompts and answer choices to learned characters, learned words or practiced phrases. If only one distinct answer is available, reveal it and mark whether you remembered it. A new shuffle starts when the pool runs out. The browser remembers your last settings. New quiz uses the same settings, and Retry missed repeats only incorrect questions. Daily scores and schedules stay separate. Character and word mistakes count toward Commonly missed.
 
 ## Character parts
 
