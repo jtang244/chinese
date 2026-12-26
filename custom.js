@@ -45,7 +45,7 @@ function customCheck(){
  const {subject,types,learned,count}=customSettings()
  const size=customItems(subject,learned).length
  const error=!types.length?'Choose at least one question type.':!size?'No practiced items yet. Choose Entire course to start.':!Number.isInteger(count)||count<1||count>100?'Enter a whole number from 1 to 100.':''
- $('#customHint').textContent=error||`${size.toLocaleString('en-US')} ${subject==='radicals'?'radicals':'items'} available. ${count>size?'Items repeat after a shuffle. ':''}Daily scores stay separate.`
+ $('#customHint').textContent=error||`${size.toLocaleString('en-US')} ${subject==='radicals'?'radicals':'items'} available. ${count>size?'Items repeat after a shuffle. ':''}${learned?'Choices use only these items. ':''}Daily scores stay separate.`
  $('.custom form button').disabled=!!error
  return !error
 }
@@ -82,13 +82,13 @@ function buildCustom(settings){
   save()
  }
  const {subject,count,learned,types}=settings
- const pool=customItems(subject,false),targets=settings.topic!=null?yueTopics[settings.topic].items:customItems(subject,learned)
+ const targets=settings.topic!=null?yueTopics[settings.topic].items:customItems(subject,learned)
  if(!targets.length)return customBuilder(subject)
  let deck=[],modes=[]
  const questions=Array.from({length:count},()=>{
   if(!deck.length)deck=shuffle(targets)
   if(!modes.length)modes=shuffle(types)
-  return customQuestion(deck.pop(),subject,modes.pop(),pool)
+  return customQuestion(deck.pop(),subject,modes.pop(),targets)
  })
  startCustom(settings,questions)
 }
@@ -104,9 +104,20 @@ function retryCustom(){
 function chooseCustom(i){
  const {settings,questions,index}=customRound,q=questions[index]
  if(q.pick!==undefined)return
- q.pick=q.options[i]
+ q.pick=i===-1?null:q.options[i]
  if(['characters','words'].includes(settings.subject))noteAnswer(q.prompt,q.pick===q.answer)
  save(true);streak();showCustom();revealAnswer()
+}
+function customChoices(q){
+ // A single eligible answer (including homophones) needs a recall check.
+ if(q.options.length===1){
+  if(q.pick!==undefined)return ''
+  return `<button class="primary" onclick="this.style.display='none';this.nextElementSibling.hidden=false">Reveal answer</button>
+  <div hidden><h2>${q.answer}</h2><div class="options">
+  <button onclick="chooseCustom(-1)">Missed it</button><button onclick="chooseCustom(0)">Got it</button></div></div>`
+ }
+ const answered=q.pick!==undefined
+ return `<div class="options">${q.options.map((value,i)=>`<button onclick="chooseCustom(${i})" ${answered?'disabled':''} class="${!answered?'':value===q.answer?'done':value===q.pick?'wrong':''}">${value}</button>`).join('')}</div>`
 }
 function showCustom(){
  stop()
@@ -125,7 +136,7 @@ function showCustom(){
   const audio='<button class="sound" aria-label="Play audio" onclick="playClip(customRound.questions[customRound.index].audio,this)">'+icon('volume-2')+'</button>'
   html=`<h1>${settings.subject==='yuewords'&&q.type==='listening'?'Which word is in the phrase?':customTypes[q.type][1]}</h1><section class="panel">
   <div class="question" lang="zh-CN">${q.type==='listening'?audio:q.prompt}</div>
-  <div class="options">${q.options.map((value,i)=>`<button onclick="chooseCustom(${i})" ${answered?'disabled':''} class="${!answered?'':value===q.answer?'done':value===q.pick?'wrong':''}">${value}</button>`).join('')}</div>
+  ${customChoices(q)}
   ${answered?`<p role="status"><b>${q.pick===q.answer?'Correct!':'Answer · '+q.answer}</b><br>${q.info} ${q.audio&&q.type!=='listening'?audio:''}</p>
   <button class="primary" onclick="customRound.index++;showCustom()">${index+1===questions.length?'See results':'Next question'} →</button>`:''}</section>`
  }
