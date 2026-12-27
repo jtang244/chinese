@@ -28,6 +28,7 @@ const {chromium}=require('playwright-core'),assert=require('node:assert/strict')
   for(let i=0;i<5;i++){
    await p.waitForURL('**#yue-word-'+(i+1))
    await p.click('.actions .primary')
+   await require('./trace-helper.cjs')(p)
   }
   await p.click('.finish .primary')
   await p.waitForSelector('.options')

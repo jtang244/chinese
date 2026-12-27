@@ -124,6 +124,7 @@ function results(page=0){
 function turnPage(n){results(n);window.scrollTo(0,0)}
 function entry(c){
  return `<div class="entry"><div class="glyph" lang="zh-CN">${c.han}</div><h2>${c.py} ${listen(c.han)}</h2><p>${c.meaning}</p>
+ ${known(c)?writingReview(c.han):''}
  ${radicalNote(c)}
  <div class="example">${listen(c.han,'example')}<small>Example</small><h3 lang="zh-CN">${c.example}</h3><b>${c.reading}</b><p>${c.translation}</p></div>
  ${wordList.some(w=>w.term.includes(c.han))?`<button class="lessonLink" onclick="findWord('${c.han}')">Explore words with ${c.han} ${icon('arrow-right')}</button>`:''}</div>`
@@ -135,9 +136,10 @@ function show(html){
 modal.onclose=stop
 function detail(h){
  const c=byHan(h)
- show(`<a class="lessonLink" href="#lesson-${c.id+1}" onclick="modal.close()">Lesson ${pad(c.id+1)} ${icon('arrow-up-right')}</a>${entry(c)}<button class="primary" onclick="toggle('${h}')">${known(c)?'Mark as new':'Mark as learned'}${icon(known(c)?'undo':'check')}</button>${pinButton(h)}`)
+ show(`<a class="lessonLink" href="#lesson-${c.id+1}" onclick="modal.close()">Lesson ${pad(c.id+1)} ${icon('arrow-up-right')}</a>${entry(c)}<button class="primary" onclick="toggle('${h}')">${known(c)?'Mark as new':'Write to learn'}${icon(known(c)?'undo':'check')}</button>${pinButton(h)}`)
 }
 function toggle(h){
+ if(!known(byHan(h))&&requireWriting('han',h,()=>toggle(h)))return
  if(known(byHan(h))){delete state.known[h];delete state.quiz;session=null}
  else state.known[h]={last:0,box:0}
  save(known(byHan(h)));modal.close();render(false)
@@ -210,11 +212,12 @@ function lesson(id,i){
  let c=l.items[i]
  frame('Lesson '+pad(id+1),l.title,`<div class="steps">${l.items.map((item,j)=>`<button class="${i===j?'active':''} ${known(item)?'done':''}" onclick="lesson(${id},${j})">${item.han}</button>`).join('')}</div>
  ${entry(c)}<div class="actions"><button ${!i?'disabled':''} onclick="lesson(${id},${i-1})">${icon('chevron-left')} Back</button>
- <button class="primary" onclick="advance(${id},${i})">${known(c)?'Continue':'Got it'}${icon('arrow-right')}</button></div>`)
+ <button class="primary" onclick="advance(${id},${i})">${known(c)?'Continue':'Write'}${icon('arrow-right')}</button></div>`)
 }
 function advance(id,i){
  stop()
  let l=course[id],c=l.items[i]
+ if(!known(c)&&requireWriting('han',c.han,()=>advance(id,i)))return
  state.known[c.han]??={last:0,box:0};save(true)
  if(i<4)return lesson(id,i+1)
  if(count(l)<5)return lesson(id)
@@ -296,6 +299,7 @@ function forward(){
  save();quiz();window.scrollTo(0,0)
 }
 function render(scroll=true){
+ if(writing)endWriting()
  stop()
  clearMic()
  if(modal.open)modal.close()

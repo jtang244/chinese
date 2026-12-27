@@ -112,8 +112,10 @@ function wordEntry(w){
  return `<div class="entry wordEntry"><div lang="zh-CN" class="glyph">${w.term}</div><h2>${w.py} ${hearWord(w)}</h2><p>${w.meaning}</p>
  <div class="pieces">${[...w.term].map((h,i)=>{
  const c=byHan(h),hint=w.parts?.[i]??(c?.py===syllables[i]?c.meaning.split(/[;,]/)[0]:null)
- return `<button onclick="findWord('${h}')" title="Find words containing ${h}"><b lang="zh-CN">${h}</b>${syllables[i]}${hint?`<small>${hint}</small>`:''}</button>`
+ return `<button onclick="findWord('${h}')" title="Find words containing ${h}"><b lang="zh-CN">${h}</b>${icon('arrow-up')}${syllables[i]}${hint?`<small>${hint}</small>`:''}</button>`
  }).join('')}</div>
+ ${wordKnown(w)?writingReview(w.term):''}
+ ${wordBreakdowns(w.term)}
  ${tip?`<p class="wordTip">${tip}</p>`:''}
  ${w.example?`<div class="example">${hearWord(w,true)}<small>In a sentence</small><h3 lang="zh-CN">${w.example.replace(w.term,'<mark>'+w.term+'</mark>')}</h3><b>${w.reading}</b><p>${w.en}</p></div>`:context?`<div class="example"><button class="sound" aria-label="Play example" onclick="playPhrase(${context.id},'mand',this)">${icon('volume-2')}</button><small>In conversation</small><h3 lang="zh-CN">${context.mand.replace(w.term,'<mark>'+w.term+'</mark>')}</h3><b>${context.pinyin}</b><p>${context.en}</p></div>`:''}
  ${related.length?`<div class="related"><small>Related words</small>${related.map(x=>`<button onclick="wordDetail('${x.term}')">${x.term}</button>`).join('')}</div>`:''}</div>`
@@ -122,11 +124,12 @@ function wordDetail(term){
  stop()
  const w=wordMap.get(term)
  show(`<a class="lessonLink" href="#word-${w.lesson+1}" onclick="modal.close()">Word lesson ${w.lesson+1} ${icon('arrow-up-right')}</a>${wordEntry(w)}
- <button class="primary" onclick="markWord('${term}')">${wordKnown(w)?'Mark as new':'Mark as learned'}</button>${pinButton(term)}`)
+ <button class="primary" onclick="markWord('${term}')">${wordKnown(w)?'Mark as new':'Write to learn'}</button>${pinButton(term)}`)
 }
 function markWord(term){
  state.words??={}
  const was=wordKnown(wordMap.get(term))
+ if(!was&&requireWriting('word',term,()=>markWord(term)))return
  if(was){delete state.words[term];delete state.wordReview}
  else state.words[term]={last:0,box:0}
  save(!was);modal.close();render(false)
@@ -139,11 +142,12 @@ function wordLesson(id,pos){
  main.innerHTML=`<div class="study oral wordsStudy"><div class="heading"><a href="#words">${icon('arrow-left')} Words</a><small>Lesson ${id+1} · ${pos+1} / 5</small></div><h1>${l.title}</h1>
  <section class="panel"><div class="wordSteps">${l.items.map((w,i)=>`<button aria-current="${i===pos}" class="${wordKnown(w)?'done':''}" onclick="wordLesson(${id},${i})">${w.term}</button>`).join('')}</div>
  ${wordEntry(l.items[pos])}<div class="actions"><button ${!pos?'disabled':''} onclick="wordLesson(${id},${pos-1})">← Back</button>
- <button class="primary" onclick="advanceWord(${id},${pos})">${wordKnown(l.items[pos])?'Continue':'Got it'} ${icon('arrow-right')}</button></div></section></div>`
+ <button class="primary" onclick="advanceWord(${id},${pos})">${wordKnown(l.items[pos])?'Continue':'Write'} ${icon('arrow-right')}</button></div></section></div>`
  icons();window.scrollTo(0,0)
 }
 function advanceWord(id,pos){
  const l=wordLessons[id],w=l.items[pos]
+ if(!wordKnown(w)&&requireWriting('word',w.term,()=>advanceWord(id,pos)))return
  state.words??={};state.words[w.term]??={last:0,box:0};save(true);streak()
  if(pos<4)return wordLesson(id,pos+1)
  if(wordCount(l)<5)return wordLesson(id)

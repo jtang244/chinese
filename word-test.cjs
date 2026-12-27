@@ -26,7 +26,7 @@ const {chromium}=require('playwright-core'),assert=require('node:assert')
   await p.mouse.move(0,0)
   await p.waitForTimeout(250)
   if(!process.argv[2])await p.screenshot({path:'words.png'})
-  for(let i=0;i<5;i++)await click('.actions .primary')
+  for(let i=0;i<5;i++){await click('.actions .primary');await require('./trace-helper.cjs')(p)}
   await click('.finish .primary')
   await p.waitForSelector('.wordPrompt')
   for(let i=0;i<5;i++){

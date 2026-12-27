@@ -9,7 +9,7 @@ const {chromium}=require('playwright-core'),assert=require('node:assert/strict')
   const base=process.argv[2]||require('url').pathToFileURL(process.cwd()+'/index.html').href
   await p.goto(base)
   await p.getByText('Daily lesson',{exact:true}).click()
-  for(let i=0;i<5;i++)await p.click('.actions .primary')
+  for(let i=0;i<5;i++){await p.click('.actions .primary');await require('./trace-helper.cjs')(p)}
   assert.equal(await p.getAttribute('.nextLesson','href'),'#lesson-2')
   await p.goto(base+'#learn')
   await p.getByText('Next lesson',{exact:true}).click()

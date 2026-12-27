@@ -17,7 +17,7 @@ for(let i=0;i<6;i++){
  await click('dialog .toneGrid button')
  await click('dialog .primary')
 }
-assert.equal(await p.locator('dialog h2').textContent(),'Score · 1 / 6')
+assert.equal(await p.locator('dialog[open] h2').textContent(),'Score · 1 / 6')
 await click('.close')
 await p.setViewportSize({width:375,height:820})
 if(!live)await p.screenshot({path:'.voice/phone.png'})
