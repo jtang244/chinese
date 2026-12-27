@@ -12,6 +12,14 @@ Open [Custom quiz](https://jtang244.github.io/chinese/#custom) on Learn or Daily
 
 Choose the entire course or restrict both prompts and answer choices to learned characters, learned words or practiced phrases. If only one distinct answer is available, reveal it and mark whether you remembered it. A new shuffle starts when the pool runs out. The browser remembers your last settings. New quiz uses the same settings, and Retry missed repeats only incorrect questions. Daily scores and schedules stay separate. Character and word mistakes count toward Commonly missed.
 
+## Handwriting
+
+Choose **Write** in a character, Mandarin word or Cantonese word lesson. Watch the animated stroke order, then trace the outline with a finger, stylus or mouse. Complete three correct copies of each character in order and select **Finish**. A rejected stroke invalidates the current copy. Use **Start over** or **Replay strokes** to try again. Successful copies are saved in this browser. The library uses the same requirement for new items.
+
+Practice checks the shape, position, direction and order of strokes against a model. It is guided tracing and can reject alternate handwriting styles. Prior learning is preserved. Use **Practice writing** on a learned card to repeat the exercise without affecting progress.
+
+Colored arrows identify the components in the 168 illustrated breakdowns. Open **Character parts** in a word card to see available diagrams. Arrows under each character connect it to its reading and any available word hints.
+
 ## Character parts
 
 Open a lesson or a character card to see a breakdown on 168 selected characters. **Meaning + sound** shows what the components mean separately and compares the sound clue with the full character. **Memory aid** offers a visual way to remember the modern written form without claiming a historical origin. Try 你 and 好 in [lesson 1](https://jtang244.github.io/chinese/#lesson-1) or search for 妈, 清 and 森 in [Characters](https://jtang244.github.io/chinese/#characters).
@@ -35,7 +43,7 @@ Open **[Words](https://jtang244.github.io/chinese/#words)** for 2,000 words and 
 1. Start with [everyday technology](https://jtang244.github.io/chinese/#word-1), [feelings](https://jtang244.github.io/chinese/#word-15) or [four-character expressions](https://jtang244.github.io/chinese/#word-48).
 2. Listen to the whole word, then the sentence. For example, 电脑 (diàn nǎo) means computer. The individual character hints are memory aids. A compound’s meaning can differ from the sum of its parts.
 3. Tap 电 to find more words containing it. You can search by Chinese, English, or pinyin such as `diannao` or `dian4nao3`.
-4. Select **Got it** to add a word to your [daily word quiz](https://jtang244.github.io/chinese/#word-quiz). Review up to ten words by matching meanings, listening and putting characters in order. You can also practice just the five words from a finished lesson.
+4. Finish writing to add a word to your [daily word quiz](https://jtang244.github.io/chinese/#word-quiz). Review up to ten words by matching meanings, listening and putting characters in order. You can also practice just the five words from a finished lesson.
 
 Word progress is separate from individual character and Cantonese progress. Pinyin was prepared with pinyin-pro and selected manual corrections. The new word and sentence recordings use synthesized Mandarin speech.
 
@@ -45,7 +53,7 @@ Word progress is separate from individual character and Cantonese progress. Piny
 
 Open [Cantonese words](https://jtang244.github.io/chinese/#yue-words) from Words or Cantonese. Browse 100 words and expressions in 20 five-word topics. Search by traditional Chinese, English or Jyutping with or without tone numbers. Try 奶茶, milk tea or naai5 caa4.
 
-Each card highlights the word in an existing recorded Cantonese phrase. Play the whole phrase at normal or slow speed and expand the Mandarin equivalent to compare. Choose **Got it** to save progress separately from conversations. Backups include learned Cantonese words.
+Each card highlights the word in an existing recorded Cantonese phrase. Play the whole phrase at normal or slow speed and expand the Mandarin equivalent to compare. Finish writing to save progress separately from conversations. Backups include learned Cantonese words.
 
 After five words, quiz the topic or continue. [Custom quiz](https://jtang244.github.io/chinese/#custom-yuewords) offers meaning, Jyutping and listening questions for all words or learned words only. In listening questions, choose the word you hear in the phrase.
 
@@ -82,7 +90,7 @@ The app works offline. No installation, account, or local server is required. Ke
 
 1. Under **Learn**, choose **Daily lesson** (or **Continue lesson**). After completing a lesson, **Next lesson** opens the next unfinished one, including across units. You can also select any topic in **Lesson path**.
 2. Select the speaker beside the pinyin to hear the character. The speaker in **Example** plays the full phrase or sentence. Use the gear in the top right to slow down playback.
-3. Select **Got it** to mark the character as learned. Finish all five cards to complete the lesson, then choose **Quiz me on this lesson** for extra practice.
+3. Finish writing to mark the character as learned. Finish all five cards to complete the lesson, then choose **Quiz me on this lesson** for extra practice.
 4. Open **Daily quiz** to review up to ten learned characters. Questions cover meanings, pinyin, and listening. You can leave midway and resume the same day.
 
 Choose **New quiz** after any daily character, word or Cantonese quiz for unlimited shuffled rounds. **Daily results** returns to the saved score. Extra rounds restart if you leave the page.
@@ -97,7 +105,7 @@ Misses are tracked across Mandarin lesson quizzes, daily quizzes and extra pract
 
 ## Find a character
 
-Open **Characters** and search by Chinese character, English meaning, or pinyin. For example, try `好`, `good`, `hǎo`, `hao`, or `hao3`. Select a card to see the example or mark a character you already know as learned. Marking a character as new clears the current quiz.
+Open **Characters** and search by Chinese character, English meaning, or pinyin. For example, try `好`, `good`, `hǎo`, `hao`, or `hao3`. Select a card to see the example or write a character to mark it learned. Marking a character as new clears the current quiz.
 
 Search spans all 2,000 cards. The library displays 50 results per page. Select the lesson number on a card to study its group. Each card focuses on one reading and a small number of senses. In compounds, the whole word’s meaning may differ from the individual characters.
 
@@ -124,3 +132,7 @@ Character and example selection used frequency rankings distributed with [HanziJ
 ## Development
 
 With Node.js and Chrome installed, run `npm ci`, then `node test.cjs`, `node word-test.cjs`, `node missed-test.cjs` and `node speech-test.cjs`. The tests use temporary browser profiles and a simulated microphone.
+
+### Writing assets
+
+[Hanzi Writer 3.7.3](https://github.com/chanind/hanzi-writer) is bundled under its [MIT license](assets/hanzi-writer-LICENSE). [Hanzi Writer Data 2.0.1](https://github.com/chanind/hanzi-writer-data) comes from Make Me a Hanzi and Arphic Technology. The stroke data and our changes are freely redistributable under the [Arphic Public License](strokes/ARPHICPL.TXT), without warranty. See [credits](strokes/COPYING.md). Rebuild the local subset with `node build-strokes.cjs /path/to/unpacked/hanzi-writer-data`. The script combines existing stroke shapes for 佢, 哋, 嚟, 喺 and 嗰 and uses the first four strokes of 有 for 冇. These are practice models, and regional forms may vary.

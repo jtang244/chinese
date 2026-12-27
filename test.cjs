@@ -16,7 +16,7 @@ let click=s=>p.locator(s).first().click()
 await click('.hero .primary')
 await click('.example .sound')
 await p.waitForFunction(()=>sound.currentTime>0)
-for(let i=0;i<5;i++)await click('.actions .primary')
+for(let i=0;i<5;i++){await click('.actions .primary');await require('./trace-helper.cjs')(p)}
 await click('.finish .primary')
 await click('.finish .primary')
 for(let i=0;i<5;i++){

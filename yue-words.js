@@ -62,16 +62,19 @@ function yueStudy(w){
  const status=yueKnown(w)
  main.innerHTML=`<div class="study yueStudy"><div class="heading"><a href="#yue-words">${icon('arrow-left')} Cantonese words</a><small>Topic ${w.topic+1} / ${yueTopics.length}</small></div>
  <h1>${topic.name}</h1><section class="panel"><div class="steps">${topic.items.map((item,i)=>`<button aria-label="Word ${i+1}" class="${w===item?'active':''} ${yueKnown(item)?'done':''}" onclick="location.hash='yue-word-${item.index+1}'">${i+1}</button>`).join('')}</div>
- <div class="entry"><div lang="zh-HK" class="yueTerm">${w.yue}</div><h2>${w.jp}</h2><p>${w.en}</p>
+ <div class="entry"><div lang="zh-HK" class="yueTerm">${w.yue}</div><h2>${w.jp}</h2><p>${w.en}</p>${status?writingReview(w.yue):''}
+ ${w.yue.length>1?`<div class="pieces yueParts">${[...w.yue].map((h,i)=>`<span><b lang="zh-HK">${h}</b>${icon('arrow-up')}${w.jp.split(' ')[i]}</span>`).join('')}</div>`:''}
+ ${wordBreakdowns(w.yue)}
  <div class="example"><small>In context</small><h3 lang="zh-HK">${p.yue.replace(w.yue,'<mark>'+w.yue+'</mark>')}</h3><b>${p.jp}</b><p>${p.en}</p>
  <div class="yuePlay"><button onclick="playPhrase(${w.id},'yue',this)">${icon('volume-2')} Hear phrase</button><button onclick="playPhrase(${w.id},'slow',this)">${icon('turtle')} Slow</button></div>
  <details><summary>Mandarin equivalent</summary><p>${p.mand}</p>${p.pinyin}</details></div></div>
  ${status?`<button class="lessonLink" onclick="changeYueWord(${w.index},false)">${icon('circle-check')} Learned · Mark as new</button>`:''}
  <div class="actions"><button ${w.index?'':'disabled'} onclick="location.hash='yue-word-${w.index}'">${icon('chevron-left')} Back</button>
- <button class="primary" onclick="changeYueWord(${w.index},true)">${status?'Continue':'Got it'} ${icon('arrow-right')}</button></div></section></div>`
+ <button class="primary" onclick="changeYueWord(${w.index},true)">${status?'Continue':'Write'} ${icon('arrow-right')}</button></div></section></div>`
 }
 function changeYueWord(index,learn){
  const w=yueWords[index],topic=yueTopics[w.topic]
+ if(learn&&!yueKnown(w)&&requireWriting('yue',w.yue,()=>changeYueWord(index,true)))return
  const items=new Set(state.yueWords)
  if(learn)items.add(w.yue)
  else items.delete(w.yue)

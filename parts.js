@@ -133,7 +133,7 @@ const visualParts={
 }
 function radicalNote(c){
  const visual=visualParts[c.han]
- if(visual)return partPanel('Memory aid',visual[0].split('|').map(label=>[label[0],label.slice(1).trim()]),visual[1])
+ if(visual)return partPanel(c.han,'Memory aid',visual[0].split('|').map(label=>[label[0],label.slice(1).trim()]),visual[1])
  const extra=extraClues[c.han]
  const form=extra?.[0]
  // Prefer the written variant, then match a full form such as 心 for 忄.
@@ -143,9 +143,9 @@ function radicalNote(c){
  const {sound,reading}=extra?{sound:extra[1][0],reading:extra[1].slice(1)}:r.examples.find(x=>x.han===c.han)
  const glyph=form||r.form
  const meaning=[glyph,glyph==='父'?'father':(glyph===r.base?'':r.base+' · ')+r.name.toLowerCase()]
- return partPanel('Meaning + sound',[meaning,[sound,reading+' · '+soundGloss[sound]]],
+ return partPanel(c.han,'Meaning + sound',[meaning,[sound,reading+' · '+soundGloss[sound]]],
   (extra?extra[2]:partClues[c.han])+' '+sound+' '+reading+' → '+c.han+' '+c.py+'. '+soundMatch(c.py,reading)+'.')
 }
-function partPanel(title,parts,note){
- return `<section class="radNote"><h3>${title}</h3><div class="partList">${parts.map(([glyph,label])=>`<span><b lang="zh-CN">${glyph}</b> ${label}</span>`).join('<i aria-hidden="true">+</i>')}</div><p>${note}</p></section>`
+function partPanel(han,title,parts,note){
+ return `<section class="radNote"><h3>${title}</h3><part-map data-han="${han}" ${title==='Meaning + sound'?'data-sound="yes"':''}></part-map><div class="partList">${parts.map(([glyph,label])=>`<span><b lang="zh-CN">${glyph}</b> ${label}</span>`).join('<i aria-hidden="true">+</i>')}</div><p>${note}</p></section>`
 }

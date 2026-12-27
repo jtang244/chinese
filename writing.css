@@ -1,0 +1,25 @@
+#writing{width:min(390px,95%);padding:20px;max-height:94dvh;overflow:auto}
+#writing h2{font-size:29px;margin:4px 36px}
+#writePosition{color:var(--green);font-weight:700}
+#writePad{width:min(100%,296px,45dvh);aspect-ratio:1;margin:14px auto;touch-action:none;user-select:none;border:1px solid #bccec5;border-radius:12px;background:linear-gradient(#d9e6df,#d9e6df) center/1px 100% no-repeat,linear-gradient(#d9e6df,#d9e6df) center/100% 1px no-repeat,#fafcfb;box-sizing:content-box}
+#writePad svg{display:block;width:100%;height:100%;touch-action:none}
+#writing progress{display:block;margin:8px auto 4px;width:85%;height:8px;accent-color:var(--green)}
+#writeStatus{min-height:44px;font-size:15px;line-height:1.45;margin:8px auto}
+#writing footer{display:flex;gap:8px}
+#writing footer button{flex:1;min-height:46px;margin:0;padding:0 10px;gap:6px}
+#writing button:disabled{opacity:.5}
+#writing .close{right:8px;top:8px}
+@media(max-height:500px) and (orientation:landscape){
+ #writing{width:94vw;max-width:680px;padding:12px}
+ #writePad{float:left;width:min(38vw,53dvh);margin:0 14px 0 0}
+ #writing progress{width:35%}
+}
+part-map{display:block}
+part-map svg{display:block;width:100%;max-width:314px;height:auto;margin:4px auto}
+.radNote .partList span:nth-of-type(2){color:#7050b1}
+.radNote .partList span:nth-of-type(3){color:#ad502a}
+.wordParts summary{cursor:pointer;color:var(--green);font-weight:650;padding:12px 0}
+.pieces button svg{width:18px;height:18px}
+.yueParts span{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0;padding:9px 4px;flex:1;max-width:112px;border-radius:12px;background:#eff6f2;color:var(--green)}
+.yueParts b{font-size:25px;font-weight:500;color:var(--ink)}
+.yueParts svg{height:17px}
