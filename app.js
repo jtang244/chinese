@@ -136,10 +136,10 @@ function show(html){
 modal.onclose=stop
 function detail(h){
  const c=byHan(h)
- show(`<a class="lessonLink" href="#lesson-${c.id+1}" onclick="modal.close()">Lesson ${pad(c.id+1)} ${icon('arrow-up-right')}</a>${entry(c)}<button class="primary" onclick="toggle('${h}')">${known(c)?'Mark as new':'Write to learn'}${icon(known(c)?'undo':'check')}</button>${pinButton(h)}`)
+ show(`<a class="lessonLink" href="#lesson-${c.id+1}" onclick="modal.close()">Lesson ${pad(c.id+1)} ${icon('arrow-up-right')}</a>${entry(c)}<button class="primary" onclick="toggle('${h}')">${known(c)?'Mark as new':'Mark as learned'}${icon(known(c)?'undo':'check')}</button>${pinButton(h)}`)
 }
 function toggle(h){
- if(!known(byHan(h))&&requireWriting('han',h,()=>toggle(h)))return
+ if(state.copies)delete state.copies['han:'+h]
  if(known(byHan(h))){delete state.known[h];delete state.quiz;session=null}
  else state.known[h]={last:0,box:0}
  save(known(byHan(h)));modal.close();render(false)

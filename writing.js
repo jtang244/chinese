@@ -15,7 +15,8 @@ async function loadStrokes(h){
  return strokeData[h]
 }
 
-const copies=3
+const copies=5
+document.querySelector('#writeProgress').max=copies
 const padDialog=document.querySelector('#writing')
 const padStatus=document.querySelector('#writeStatus')
 const writeAction=document.querySelector('#writeAction')
@@ -31,13 +32,15 @@ padDialog.addEventListener('cancel',e=>{e.preventDefault();endWriting()})
 function requireWriting(courseName,term,finish){
  const key=courseName+':'+term
  state.copies??={}
- const count=state.copies[key]||0
- if(count===[...term].length*copies){
+ // Older saves counted three copies per character in a single running total.
+ const saved=state.copies[key]||0
+ const counts=Array.isArray(saved)?saved:[...term].map((_,i)=>Math.max(0,Math.min(3,saved-3*i)))
+ if(counts.every(n=>n>=copies)){
   delete state.copies[key]
   return false
  }
  stop()
- writing={key,term,count,finish}
+ writing={key,term,counts,finish}
  padDialog.showModal()
  prepareCopy(true)
  return true
@@ -47,7 +50,7 @@ function writingReview(term){
 }
 function reviewWriting(term){
  stop()
- writing={term,count:0,finish:()=>{}}
+ writing={term,counts:[...term].map(()=>0),finish:()=>{}}
  padDialog.showModal()
  prepareCopy(true)
 }
@@ -58,9 +61,9 @@ function writeButton(label,action){
 async function prepareCopy(demo){
  const token=++runId
  writer?.cancelQuiz()
- const {term,count}=writing
- const chars=[...term],index=Math.floor(count/copies),h=chars[index]
- const passed=count%copies
+ const {term,counts}=writing
+ const chars=[...term],index=counts.findIndex(n=>n<copies),h=chars[index]
+ const passed=counts[index]
  $('#writeTitle').textContent=term
  $('#writePosition').textContent='Character '+(index+1)+' of '+chars.length+' · '+h
  $('#writeCount').textContent=passed+' / '+copies+' correct'
@@ -95,29 +98,24 @@ async function prepareCopy(demo){
   padStatus.textContent=instruction(1)
   await writer.quiz({
    acceptBackwardsStrokes:false,markStrokeCorrectAfterMisses:false,leniency:0.9,showHintAfterMisses:1,highlightOnComplete:false,
-   onCorrectStroke:({strokeNum,totalMistakes})=>{
-    if(token===runId&&!totalMistakes)padStatus.textContent=instruction(strokeNum+2)
+   onCorrectStroke:({strokeNum})=>{
+    if(token===runId&&strokeNum+1<data.strokes.length)padStatus.textContent=instruction(strokeNum+2)
    },
    onMistake:({isBackwards})=>{
     if(token!==runId)return
-    padStatus.textContent=(isBackwards?'Wrong direction. ':'Stroke missed. ')+'This copy won’t count. Start over to retry.'
+    padStatus.textContent=(isBackwards?'Wrong direction. ':'Stroke missed. ')+'Try that stroke again.'
    },
-   onComplete:({totalMistakes})=>{
+   onComplete:()=>{
     if(token!==runId)return
-    if(totalMistakes){
-     padStatus.textContent='This copy had a mistake. Try again for credit.'
-     writeButton('Try again',()=>prepareCopy(false))
-     return
-    }
-    writing.count++
+    counts[index]++
     if(writing.key){
-     state.copies[writing.key]=writing.count
+     state.copies[writing.key]=counts
      save()
     }
     $('#writeCount').textContent=(passed+1)+' / '+copies+' correct'
     $('#writeProgress').value=passed+1
     $('#writeReplay').disabled=true
-    const done=writing.count===chars.length*copies
+    const done=counts.every(n=>n>=copies)
     padStatus.textContent=done?'Writing complete!':h+' correct. Keep going!'
     writeButton(done?'Finish':passed+1===copies?'Next character':'Write again',()=>{
      if(!done)return prepareCopy(passed+1===copies)

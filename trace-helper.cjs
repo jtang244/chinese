@@ -16,13 +16,13 @@ module.exports=async function completeWriting(page){
    const svg=document.querySelector('#writePad svg')
    const rect=svg.getBoundingClientRect()
    const scale=(rect.width-24)/1024
-   const h=[...writing.term][Math.floor(writing.count/copies)]
+   const h=[...writing.term][writing.counts.findIndex(n=>n<copies)]
    for(const [i,points] of strokeData[h].medians.entries()){
     for(const [j,[x,y]] of points.entries()){
      svg.dispatchEvent(new MouseEvent(j?'mousemove':'mousedown',{bubbles:true,clientX:rect.left+12+x*scale,clientY:rect.top+12+(900-y)*scale}))
     }
     svg.dispatchEvent(new MouseEvent('mouseup',{bubbles:true}))
-    if(padStatus.textContent.includes('won’t count'))throw Error(h+' stroke '+i+' rejected')
+    if(padStatus.textContent.includes('Try that stroke again'))throw Error(h+' stroke '+i+' rejected')
    }
    if(!['Write again','Next character','Finish'].includes(writeAction.textContent))throw Error(h+' '+padStatus.textContent)
    writeAction.click()
