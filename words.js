@@ -124,12 +124,12 @@ function wordDetail(term){
  stop()
  const w=wordMap.get(term)
  show(`<a class="lessonLink" href="#word-${w.lesson+1}" onclick="modal.close()">Word lesson ${w.lesson+1} ${icon('arrow-up-right')}</a>${wordEntry(w)}
- <button class="primary" onclick="markWord('${term}')">${wordKnown(w)?'Mark as new':'Write to learn'}</button>${pinButton(term)}`)
+ <button class="primary" onclick="markWord('${term}')">${wordKnown(w)?'Mark as new':'Mark as learned'}</button>${pinButton(term)}`)
 }
 function markWord(term){
  state.words??={}
  const was=wordKnown(wordMap.get(term))
- if(!was&&requireWriting('word',term,()=>markWord(term)))return
+ if(state.copies)delete state.copies['word:'+term]
  if(was){delete state.words[term];delete state.wordReview}
  else state.words[term]={last:0,box:0}
  save(!was);modal.close();render(false)

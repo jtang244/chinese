@@ -14,7 +14,7 @@ Choose the entire course or restrict both prompts and answer choices to learned 
 
 ## Handwriting
 
-Choose **Write** in a character, Mandarin word or Cantonese word lesson. Watch the animated stroke order, then trace the outline with a finger, stylus or mouse. Complete three correct copies of each character in order and select **Finish**. A rejected stroke invalidates the current copy. Use **Start over** or **Replay strokes** to try again. Successful copies are saved in this browser. The library uses the same requirement for new items.
+Choose **Write** in a character, Mandarin word or Cantonese word lesson. Watch the animated stroke order, then trace the outline with a finger, stylus or mouse. Complete five copies of each character in order and select **Finish**. Retry a missed stroke in place. The copy counts once all strokes are correct. Successful copies are saved in this browser. Choose **Mark as learned** in the character or word library to skip writing.
 
 Practice checks the shape, position, direction and order of strokes against a model. It is guided tracing and can reject alternate handwriting styles. Prior learning is preserved. Use **Practice writing** on a learned card to repeat the exercise without affecting progress.
 
