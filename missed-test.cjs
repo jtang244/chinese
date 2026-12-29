@@ -23,9 +23,10 @@ const {chromium}=require('playwright-core'),assert=require('node:assert/strict')
  assert.deepEqual(await p.evaluate(()=>pendingMisses()),['你'])
  await page('quiz','.finish button')
  await click('.finish button')
- await p.waitForSelector('.options')
+ await p.waitForSelector('.options, .recallTools')
  await p.evaluate(()=>{
   if(session.questions[0].h!=='你')session.questions.reverse()
+  session.questions[0].type=0
   answer(session.questions[0].options.find(h=>h!=='你'))
  })
  const daily=await p.evaluate(()=>JSON.stringify(state.quiz))

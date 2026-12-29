@@ -86,11 +86,13 @@ function dashboard(){
  <h2>Daily quiz</h2><p>${done?'Daily quiz complete. Keep practicing with unlimited quizzes.':n?'Review what you’ve learned with a quick quiz.':'Learn your first character to unlock daily reviews.'}</p>
  <a class="primary" href="${done?'#practice':'#quiz'}">${done?'New quiz':state.quiz?.date===day()?'Resume quiz':'Start quiz'} ${icon('arrow-right')}</a>${done?'<a class="dailyScore" href="#quiz">Daily results</a>':''}</section>
  ${customLink()}
+ ${writingQuizLink()}
  ${radicalLink()}
  ${missedLink()}
  <section class="panel progress"><h2>Your progress</h2>
  <div class="stats"><div class="ring" style="--percent:${100*n/all.length}%"><strong>${n===1?'<1':Math.floor(1000*n/all.length)/10}%</strong></div>
  <div><h2>${n} <small>/ 2,000</small></h2>Characters learned</div></div>
+ ${skills()}
  <div class="line">${icon('book-open')} Lessons completed <b>${course.filter(l=>count(l)===5).length} / ${course.length}</b></div>
  <div class="line">${icon('calendar-days')} Study days <b>${state.days.length}</b></div></section></aside></div>`
 }
@@ -136,7 +138,7 @@ function show(html){
 modal.onclose=stop
 function detail(h){
  const c=byHan(h)
- show(`<a class="lessonLink" href="#lesson-${c.id+1}" onclick="modal.close()">Lesson ${pad(c.id+1)} ${icon('arrow-up-right')}</a>${entry(c)}<button class="primary" onclick="toggle('${h}')">${known(c)?'Mark as new':'Mark as learned'}${icon(known(c)?'undo':'check')}</button>${pinButton(h)}`)
+ show(`<a class="lessonLink" href="#lesson-${c.id+1}" onclick="modal.close()">Lesson ${pad(c.id+1)} ${icon('arrow-up-right')}</a>${entry(c)}${skills(h)}<button class="primary" onclick="toggle('${h}')">${known(c)?'Mark as new':'Mark as learned'}${icon(known(c)?'undo':'check')}</button>${pinButton(h)}`)
 }
 function toggle(h){
  if(state.copies)delete state.copies['han:'+h]
@@ -154,7 +156,7 @@ function settings(){
  <input id="restore" type="file" accept=".json" hidden onchange="importProgress(this.files[0])"><small id="importNotice" role="status"></small>`)
 }
 function backup(){
- const data={format:'HanziPath-1',known:state.known,words:state.words||{},misses:state.misses,spoken:practiced(),yueWords:state.yueWords||[],days:state.days}
+ const data={format:'HanziPath-1',written:state.written||{},known:state.known,words:state.words||{},misses:state.misses,spoken:practiced(),yueWords:state.yueWords||[],days:state.days}
  const a=document.createElement('a')
  a.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}))
  a.download='HanziPath-'+new Date().toISOString().slice(0,10)+'.json'
@@ -171,6 +173,8 @@ async function importProgress(file){
   const items=Object.entries(data.known),savedWords=Object.entries(data.words||{})
   const savedYue=data.yueWords??[]
   if(!Array.isArray(savedYue)||!savedYue.every(term=>yueWords.some(w=>w.yue===term)))throw Error()
+  const written=Object.entries(data.written||{})
+  if(!written.every(([h,n])=>byHan(h)&&Number.isInteger(n)&&n>=0&&n<=recallGoal))throw Error()
   const misses=Object.entries(data.misses||{})
   if(!misses.every(([t,m])=>(byHan(t)||wordMap.has(t))&&Number.isSafeInteger(m.count)&&m.count>=0&&[0,1,2].includes(m.run)&&Number.isSafeInteger(m.time)&&m.time>=0&&m.time<Date.now()+86400000))throw Error()
   if(!savedWords.every(([term,s])=>wordMap.has(term)&&validDay(s.last)&&Number.isInteger(s.box)&&s.box>=0&&s.box<=6))throw Error()
@@ -184,6 +188,8 @@ async function importProgress(file){
    for(const [h,{last,box}] of items){
     if(!state.known[h]||last>state.known[h].last)state.known[h]={last,box}
    }
+   state.written??={}
+   for(const [h,n] of written)state.written[h]=Math.max(n,recallCount(h))
    state.yueWords=[...new Set([...(state.yueWords||[]),...savedYue])]
    state.words??={}
    for(const [term,{count,run,time}] of misses){
@@ -199,7 +205,7 @@ async function importProgress(file){
  }catch{note.textContent='Select a valid HanziPath backup file.'}
 }
 function frame(label,title,content){
- main.innerHTML=`<div class="study"><div class="heading"><a href="#learn">${icon('arrow-left')} Learn</a><small>${label}</small></div><h1>${title}</h1><section class="panel">${content}</section>${['#quiz','#practice'].includes(location.hash)?customLink()+missedLink():''}</div>`
+ main.innerHTML=`<div class="study"><div class="heading"><a href="#learn">${icon('arrow-left')} Learn</a><small>${label}</small></div><h1>${title}</h1><section class="panel">${content}</section>${['#quiz','#practice'].includes(location.hash)?customLink()+writingQuizLink()+missedLink():''}</div>`
  streak();icons()
 }
 function lesson(id,i){
@@ -243,10 +249,10 @@ function practiceLesson(id){
 function startQuiz(practice=false,lessonId){
  const priority=c=>{const s=state.known[c.han];return s.last+2**s.box}
  const pool=lessonId==null?reviewSample(learned(),10,priority,practice):shuffle(course[lessonId].items)
- const offset=practice?((session?.questions[0].type??day())+1)%3:pool.length<3?day():0
+ const offset=practice?((session?.questions[0].type??day())+1)%4:pool.length<4?day():0
  if(!pool.length)return quiz()
  session={date:day(),practice,lessonId,index:0,questions:pool.map((c,i)=>({
- h:c.han,type:(i+offset)%3,options:quizOptions(c)
+ h:c.han,type:(i+offset)%4,options:quizOptions(c)
  }))}
  if(!practice){state.quiz=session;save()}
  quiz()
@@ -260,11 +266,12 @@ function quizOptions(c){
  return shuffle(picks).map(x=>x.han)
 }
 function quiz(){
+ stopRecall()
  stop()
  if(session?.date!==day())session=null
  if(!session&&state.quiz?.date===day())session=state.quiz
  const n=Math.min(10,learned().length)
- if(!session)return frame('Review','Daily quiz',`<div class="finish">${icon('brain')}<h2>${n?n+' character'+(n===1?'':'s')+' to review':'Your first review'}</h2><p>${n?'Practice meanings, pinyin and listening. Characters you missed come back sooner.':'Mark a character as learned to add it to your daily quiz.'}</p>${n?'<button class="primary" onclick="startQuiz()">Start quiz →</button>':'<a class="primary" href="#lesson-1">Start first lesson →</a>'}</div>`)
+ if(!session)return frame('Review','Daily quiz',`<div class="finish">${icon('brain')}<h2>${n?n+' character'+(n===1?'':'s')+' to review':'Your first review'}</h2><p>${n?'Practice meanings, pinyin, listening and writing. Characters you missed come back sooner.':'Mark a character as learned to add it to your daily quiz.'}</p>${n?'<button class="primary" onclick="startQuiz()">Start quiz →</button>':'<a class="primary" href="#lesson-1">Start first lesson →</a>'}</div>`)
  const {questions,index,finished,practice}=session,q=questions[index]
  if(finished){
  const score=questions.filter(x=>x.answer===x.h).length
@@ -272,6 +279,13 @@ function quiz(){
  <div class="steps">${questions.map(x=>`<button class="${x.h===x.answer?'done':'wrong'}" onclick="detail('${x.h}')">${x.h}</button>`).join('')}</div><button class="primary" onclick="startQuiz(true,session.lessonId)">${session.lessonId==null?'New quiz':'Practice again'}</button><a href="#learn">Back to lessons</a></div>`)
  }
  const c=byHan(q.h)
+ if(q.type===3){
+  frame((practice?'Practice':'Daily quiz')+' · '+(index+1)+' / '+questions.length,'Write the character',
+   recallPrompt(c,q.answer)+(q.answer?`<p role="status">${q.answer===q.h?'Correct!':'Answer shown · No writing credit'}</p>
+   <button class="primary" onclick="forward()">${index===questions.length-1?'See results':'Next question'} →</button>`:''))
+  mountRecall(c,correct=>answer(correct?q.h:'miss'))
+  return
+ }
  frame((practice?'Practice':'Daily quiz')+' · '+(index+1)+' / '+questions.length,['What does this mean?','Which pinyin is correct?','Which character do you hear?'][q.type],
  `<div class="question">${q.type===2?listen(q.h):'<div class="glyph">'+q.h+'</div>'}</div>
  <div class="options">${q.options.map(h=>`<button ${q.answer?'disabled':''} class="${!q.answer?'':h===q.h?'done':h===q.answer?'wrong':''}" onclick="answer('${h}')">${[byHan(h).meaning,byHan(h).py,h][q.type]}</button>`).join('')}</div>
@@ -287,8 +301,10 @@ function answer(h){
  const q=session.questions[session.index]
  if(q.answer)return
  q.answer=h
- noteAnswer(q.h,h===q.h)
- if(!session.practice){
+ if(q.type===3){
+  if(h===q.h)creditRecall(q.h)
+ }else noteAnswer(q.h,h===q.h)
+ if(!session.practice&&q.type!==3){
  let s=state.known[q.h]
  s.last=day();s.box=h===q.h?Math.min(6,s.box+1):0
  }
@@ -299,6 +315,7 @@ function forward(){
  save();quiz();window.scrollTo(0,0)
 }
 function render(scroll=true){
+ stopRecall()
  if(writing)endWriting()
  stop()
  clearMic()

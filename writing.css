@@ -1,8 +1,8 @@
 #writing{width:min(390px,95%);padding:20px;max-height:94dvh;overflow:auto}
 #writing h2{font-size:29px;margin:4px 36px}
 #writePosition{color:var(--green);font-weight:700}
-#writePad{width:min(100%,296px,45dvh);aspect-ratio:1;margin:14px auto;touch-action:none;user-select:none;border:1px solid #bccec5;border-radius:12px;background:linear-gradient(#d9e6df,#d9e6df) center/1px 100% no-repeat,linear-gradient(#d9e6df,#d9e6df) center/100% 1px no-repeat,#fafcfb;box-sizing:content-box}
-#writePad svg{display:block;width:100%;height:100%;touch-action:none}
+#writePad,#recallPad{width:min(100%,296px,45dvh);aspect-ratio:1;margin:14px auto;touch-action:none;user-select:none;border:1px solid #bccec5;border-radius:12px;background:linear-gradient(#d9e6df,#d9e6df) center/1px 100% no-repeat,linear-gradient(#d9e6df,#d9e6df) center/100% 1px no-repeat,#fafcfb;box-sizing:content-box}
+#writePad svg,#recallPad svg{display:block;width:100%;height:100%;touch-action:none}
 #writing progress{display:block;margin:8px auto 4px;width:85%;height:8px;accent-color:var(--green)}
 #writeStatus{min-height:44px;font-size:15px;line-height:1.45;margin:8px auto}
 #writing footer{display:flex;gap:8px}
@@ -23,3 +23,22 @@ part-map svg{display:block;width:100%;max-width:314px;height:auto;margin:4px aut
 .yueParts span{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0;padding:9px 4px;flex:1;max-width:112px;border-radius:12px;background:#eff6f2;color:var(--green)}
 .yueParts b{font-size:25px;font-weight:500;color:var(--ink)}
 .yueParts svg{height:17px}
+.skillBars{text-align:left;margin:18px auto;max-width:410px;font-size:15px;line-height:1.4}
+.skillBars label{display:block;font-weight:650;margin-bottom:12px}
+.skillBars span{float:right;font-variant-numeric:tabular-nums;font-weight:500}
+.skillBars progress{display:block;width:100%;height:12px;margin-top:4px;accent-color:var(--green)}
+.skillBars label+label progress{accent-color:#7050b1}
+.skillBars small{display:block;font-size:14px;color:#51675f}
+button.recallLink{width:100%}
+.recallPrompt strong{font-size:22px}
+.recallPrompt>div{display:flex;align-items:center;justify-content:center;gap:10px;font-size:22px;color:var(--green)}
+#recallPad{width:min(100%,296px,39dvh)}
+#recallHint{font-size:15px;color:#51675f}
+.recallTools{display:flex;justify-content:center;gap:8px;margin-top:10px}
+.recallTools button{padding:10px;border-radius:12px;background:#edf6f2;color:var(--green);min-height:44px}
+.recallAnswer{font-size:72px;line-height:1.3;margin-top:10px}
+@media(min-width:761px){aside .recallLink{margin-top:12px}}
+@media(max-width:760px){
+ .columns:has(.recallLink){grid-template-columns:repeat(2,minmax(0,1fr))}
+ .columns:has(.recallLink) .progress{order:-1}
+}

@@ -20,7 +20,7 @@ for(let i=0;i<5;i++){await click('.actions .primary');await require('./trace-hel
 await click('.finish .primary')
 await click('.finish .primary')
 for(let i=0;i<5;i++){
- await click('.options button')
+ await click('.options button, .recallTools button:last-child')
  await click('.panel>.primary')
 }
 await p.reload()
