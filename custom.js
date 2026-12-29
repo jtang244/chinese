@@ -1,6 +1,7 @@
 // Daily reviews keep their own scores and schedules. Only the builder preferences persist.
 const customSubjects={characters:'Characters',words:'Words',radicals:'Radicals',cantonese:'Cantonese phrases',yuewords:'Cantonese words'}
 const customTypes={
+ writing:['Writing','Write the character'],
  meaning:['Meaning','What does this mean?'],
  pinyin:['Pinyin','Which pinyin is correct?'],
  listening:['Listening','What did you hear?'],
@@ -8,7 +9,7 @@ const customTypes={
  radical:['Find the radical','Which radical gives a meaning clue?'],
  sound:['Sound component','Which part hints at pronunciation?']
 }
-const modesFor=s=>s==='radicals'?['meaning','radical','sound']:['meaning',['cantonese','yuewords'].includes(s)?'jyutping':'pinyin','listening']
+const modesFor=s=>s==='characters'?['meaning','pinyin','listening','writing']:s==='radicals'?['meaning','radical','sound']:['meaning',['cantonese','yuewords'].includes(s)?'jyutping':'pinyin','listening']
 let customRound
 function customLink(subject=''){
  return `<a class="customLink" href="#custom${subject?'-'+subject:''}">${icon('sliders-horizontal')} Custom quiz ${icon('chevron-right')}</a>`
@@ -26,7 +27,7 @@ function customBuilder(subject){
 }
 function customFields(){
  const s=$('#subject').value,prefs=state.customPrefs?.[s]
- $('#customFields').innerHTML=`<fieldset><legend>Question types</legend>${modesFor(s).map(t=>`<label><input type="checkbox" value="${t}" ${!prefs||prefs.types.includes(t)?'checked':''}>${customTypes[t][0]}</label>`).join('')}</fieldset>
+ $('#customFields').innerHTML=`<fieldset><legend>Question types</legend>${modesFor(s).map(t=>`<label><input type="checkbox" value="${t}" ${(prefs?prefs.types.includes(t):t!=='writing')?'checked':''}>${customTypes[t][0]}</label>`).join('')}</fieldset>
  ${s==='radicals'?'':`<label>Include<select id="customScope"><option value="all">Entire course</option><option value="learned" ${prefs?.learned?'selected':''}>${s==='cantonese'?'Practiced phrases':'Learned items'} only</option></select></label>`}`
  $('#customFields').onchange=customCheck
  customCheck()
@@ -58,10 +59,11 @@ function customCard(item,s,type){
  const prompt=item.han||item.term||item.yue,py=item.jp||item.py,meaning=item.meaning||item.en
  const audio=s==='characters'?audioPath(prompt,'word'):s==='words'?wordAudio(item):'speech/'+item.id+'-yue.mp3'
  const context=s==='yuewords'?'<br>'+phrases[item.id].yue+' · '+phrases[item.id].en:''
- return {prompt,py,audio,answer:type==='meaning'?meaning:type==='listening'?prompt:py,info:`${prompt} · ${py} · ${meaning}${context}`}
+ return {prompt,py,audio,answer:type==='meaning'?meaning:['listening','writing'].includes(type)?prompt:py,info:`${prompt} · ${py} · ${meaning}${context}`}
 }
 function customQuestion(item,subject,type,pool){
  const card=customCard(item,subject,type)
+ if(type==='writing')return {...card,type,options:[card.answer]}
  const options=[card.answer]
  for(const candidate of shuffle(pool)){
   const other=customCard(candidate,subject,type)
@@ -105,7 +107,9 @@ function chooseCustom(i){
  const {settings,questions,index}=customRound,q=questions[index]
  if(q.pick!==undefined)return
  q.pick=i===-1?null:q.options[i]
- if(['characters','words'].includes(settings.subject))noteAnswer(q.prompt,q.pick===q.answer)
+ if(q.type==='writing'){
+  if(q.pick===q.answer)creditRecall(q.prompt)
+ }else if(['characters','words'].includes(settings.subject))noteAnswer(q.prompt,q.pick===q.answer)
  save(true);streak();showCustom();revealAnswer()
 }
 function customChoices(q){
@@ -120,6 +124,7 @@ function customChoices(q){
  return `<div class="options">${q.options.map((value,i)=>`<button onclick="chooseCustom(${i})" ${answered?'disabled':''} class="${!answered?'':value===q.answer?'done':value===q.pick?'wrong':''}">${value}</button>`).join('')}</div>`
 }
 function showCustom(){
+ stopRecall()
  stop()
  const {settings,questions,index}=customRound,q=questions[index]
  const title=customSubjects[settings.subject]
@@ -130,18 +135,19 @@ function showCustom(){
   html=`<h1>${questions.length-missed.length} / ${questions.length} correct</h1><div class="panel finish">
   <button class="primary" onclick="buildCustom(customRound.settings)">New quiz</button>
   ${missed.length?`<button onclick="retryCustom()">Retry missed (${missed.length})</button>`:''}<a href="${settings.subject==='yuewords'?'#custom-yuewords':'#custom'}">Change settings</a>
-  ${missed.map(x=>`<p>${customTypes[x.type][0]} · ${x.prompt} → <b>${x.answer}</b></p>`).join('')}</div>`
+  ${missed.map(x=>`<p>${customTypes[x.type][0]} · ${x.type==='writing'?byHan(x.prompt).meaning:x.prompt} → <b>${x.answer}</b></p>`).join('')}</div>`
  }else{
   const answered=q.pick!==undefined
   const audio='<button class="sound" aria-label="Play audio" onclick="playClip(customRound.questions[customRound.index].audio,this)">'+icon('volume-2')+'</button>'
   html=`<h1>${settings.subject==='yuewords'&&q.type==='listening'?'Which word is in the phrase?':customTypes[q.type][1]}</h1><section class="panel">
-  <div class="question" lang="zh-CN">${q.type==='listening'?audio:q.prompt}</div>
-  ${customChoices(q)}
-  ${answered?`<p role="status"><b>${q.pick===q.answer?'Correct!':'Answer · '+q.answer}</b><br>${q.info} ${q.audio&&q.type!=='listening'?audio:''}</p>
+  ${q.type==='writing'?recallPrompt(byHan(q.prompt),answered):`<div class="question" lang="zh-CN">${q.type==='listening'?audio:q.prompt}</div>
+  ${customChoices(q)}`}
+  ${answered?`<p role="status">${q.type==='writing'?(q.pick===q.answer?'Correct!':'Answer shown · No writing credit'):`<b>${q.pick===q.answer?'Correct!':'Answer · '+q.answer}</b><br>${q.info} ${q.audio&&!['listening','writing'].includes(q.type)?audio:''}`}</p>
   <button class="primary" onclick="customRound.index++;showCustom()">${index+1===questions.length?'See results':'Next question'} →</button>`:''}</section>`
  }
  main.innerHTML=`<div class="study custom"><div class="heading">${back}<small>${title}${q?' · '+(index+1)+' / '+questions.length:''}</small></div>${html}</div>`
  icons()
+ if(q?.type==='writing')mountRecall(byHan(q.prompt),correct=>chooseCustom(correct?0:-1))
  if(q?.type==='listening'&&q.pick===undefined)$('.question .sound').click()
  if(!q||q.pick===undefined)window.scrollTo(0,0)
 }

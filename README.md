@@ -10,7 +10,13 @@ Learn **2,000 simplified Chinese characters** in 400 five-character lessons. Eac
 
 Open [Custom quiz](https://jtang244.github.io/chinese/#custom) on Learn or Daily quiz. Choose 1–100 questions and one or more question types. Characters and words offer meaning, pinyin and listening. Cantonese uses Jyutping. For radicals, practice meanings or identify the radical or sound component in a character.
 
-Choose the entire course or restrict both prompts and answer choices to learned characters, learned words or practiced phrases. If only one distinct answer is available, reveal it and mark whether you remembered it. A new shuffle starts when the pool runs out. The browser remembers your last settings. New quiz uses the same settings, and Retry missed repeats only incorrect questions. Daily scores and schedules stay separate. Character and word mistakes count toward Commonly missed.
+Choose the entire course or restrict both prompts and answer choices to learned characters, learned words or practiced phrases. If only one distinct answer is available, reveal it and mark whether you remembered it. A new shuffle starts when the pool runs out. The browser remembers your last settings. New quiz uses the same settings, and Retry missed repeats only incorrect questions. Daily scores and schedules stay separate. Recognition mistakes count toward Commonly missed.
+
+## Writing from memory
+
+Daily character quizzes include writing alongside recognition. Choose **Writing quiz** for ten prompts from learned characters or select **Writing** under **Characters** in Custom quiz. Use the meaning, pinyin and optional audio to write on a blank grid. Retry missed strokes in place. **Show answer** marks the question missed.
+
+On Learn, **Recognition** counts characters marked learned. **Writing** counts characters written correctly in three separate quiz questions, across sessions. Lesson tracing, practice copies and revealed answers earn no writing credit. See individual counts on character cards. Backups preserve both skills.
 
 ## Handwriting
 

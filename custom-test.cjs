@@ -52,10 +52,10 @@ const {chromium}=require('playwright-core'),assert=require('node:assert/strict')
    if(subject!=='radicals')await p.selectOption('#customScope','learned')
    for(const t of await p.locator('input[type=checkbox]').all())await t.check()
    await p.click('form button')
-   await p.waitForSelector('.custom .question')
+   await p.waitForSelector('.custom .question, .recallPrompt')
    assert(await p.evaluate(()=>{
     const {questions,settings}=customRound
-    return questions.length===100&&new Set(questions.map(q=>q.type)).size===3&&
+    return questions.length===100&&new Set(questions.map(q=>q.type)).size===(settings.subject==='characters'?4:3)&&
      questions.every(q=>q.answer&&new Set(q.options).size===(settings.learned?1:4)&&q.options.includes(q.answer))&&
      (!settings.learned||new Set(questions.map(q=>q.prompt)).size===1)&&document.body.scrollWidth<=innerWidth
    }),subject)
