@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 580 360" fill="none" stroke="#f6d39b" stroke-width="1.4">
+<defs><g id="cloud"><path d="M0 60h116a18 18 0 1 0-18-18m-98 9h59a23 23 0 1 1 40-22M0 42h47a35 35 0 0 1 62-17m5 26a9 9 0 1 0 0-18h40m-26 27h87m-67-9h144m-135-9h53a25 25 0 0 1 48-11h34m-68 11a16 16 0 0 1 29-2h56M95 69h78"/></g></defs>
+<g opacity=".5"><use href="#cloud" transform="translate(-38 194)"/><use href="#cloud" transform="translate(590 34) scale(-.68 .68)"/></g>
+<g opacity=".2"><use href="#cloud" transform="translate(460 305) scale(-1 -1)"/><use href="#cloud" transform="translate(-116 9) scale(.9)"/></g>
+</svg>
